@@ -2,7 +2,7 @@ using CoffeeShop.WinForms.Helpers;
 
 namespace CoffeeShop.WinForms.Forms;
 
-public sealed partial class WithdrawCashDialog : Form
+public partial class WithdrawCashDialog : Form
 {
     private readonly decimal _availableCash;
 
