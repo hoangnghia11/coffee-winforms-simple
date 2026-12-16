@@ -35,9 +35,10 @@ public class EndShiftDialog : Form
             Location = new Point(20, 16),
             Size = new Size(420, 152),
             BackColor = CoffeeTheme.Cream,
-            BorderStyle = BorderStyle.FixedSingle,
+            BorderStyle = BorderStyle.None,
             Padding = new Padding(12)
         };
+        CoffeeTheme.ApplySubtleBorder(infoBox);
 
         infoBox.Controls.Add(new Label
         {
@@ -67,6 +68,8 @@ public class EndShiftDialog : Form
         _numEndCash.ThousandsSeparator = true;
         _numEndCash.Value = Math.Clamp(summary.ExpectedCash, _numEndCash.Minimum, _numEndCash.Maximum);
         _numEndCash.ValueChanged += (_, _) => UpdateVarianceLabel();
+        _numEndCash.TextChanged += (_, _) => UpdateVarianceLabel();
+        _numEndCash.KeyUp += (_, _) => UpdateVarianceLabel();
 
         _lblVariance.Location = new Point(20, 242);
         _lblVariance.Size = new Size(420, 22);
@@ -105,7 +108,7 @@ public class EndShiftDialog : Form
 
     private void UpdateVarianceLabel()
     {
-        var diff = _numEndCash.Value - _summary.ExpectedCash;
+        var diff = PaymentDialog.ParseLiveNumericText(_numEndCash.Text) - _summary.ExpectedCash;
         if (diff == 0)
         {
             _lblVariance.ForeColor = CoffeeTheme.AccentGreen;
@@ -125,17 +128,43 @@ public class EndShiftDialog : Form
 
     private async Task ConfirmEndAsync()
     {
-        _btnConfirm.Enabled = false;
-        var res = await _shiftService.EndShiftAsync(_userId, _numEndCash.Value, _txtNote.Text);
-        if (!res.Success)
+        if (!PaymentDialog.TryParseLiveNumericText(_numEndCash.Text, out var endCash))
         {
-            MessageBox.Show(res.Message, "Lỗi chốt ca", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            _btnConfirm.Enabled = true;
+            MessageBox.Show(
+                "Vui lòng nhập số tiền mặt thực tế hợp lệ.",
+                "Dữ liệu không hợp lệ",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
+            _numEndCash.Focus();
             return;
         }
 
-        MessageBox.Show(res.Message, "Chốt ca thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        DialogResult = DialogResult.OK;
-        Close();
+        if (endCash >= _numEndCash.Minimum && endCash <= _numEndCash.Maximum && _numEndCash.Value != endCash)
+            _numEndCash.Value = endCash;
+
+        _btnConfirm.Enabled = false;
+        try
+        {
+            var res = await _shiftService.EndShiftAsync(_userId, endCash, _txtNote.Text, _summary.SessionId);
+            if (IsDisposed) return;
+            if (!res.Success)
+            {
+                MessageBox.Show(res.Message, "Lỗi chốt ca", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            MessageBox.Show(res.Message, "Chốt ca thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            DialogResult = DialogResult.OK;
+            Close();
+        }
+        catch (Exception ex)
+        {
+            if (!IsDisposed)
+                MessageBox.Show(ex.Message, "Lỗi chốt ca", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        finally
+        {
+            if (!IsDisposed) _btnConfirm.Enabled = true;
+        }
     }
 }

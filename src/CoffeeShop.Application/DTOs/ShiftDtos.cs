@@ -1,3 +1,4 @@
+using CoffeeShop.Domain.Entities;
 using CoffeeShop.Domain.Enums;
 
 namespace CoffeeShop.Application.DTOs;
@@ -16,7 +17,9 @@ public record WorkSessionDto(
     decimal ExpectedCash,
     decimal CashVariance,
     string? Note,
-    WorkSessionStatus Status);
+    WorkSessionStatus Status,
+    string RegisterId = WorkSession.DefaultRegisterId,
+    int? ClosedByUserId = null);
 
 public record EndShiftSummaryDto(
     int SessionId,
@@ -45,9 +48,10 @@ public record CashFlowRowDto(
     decimal EndCash,
     decimal CashVariance,
     string? Note,
-    decimal CashWithdrawn = 0m);
+    decimal CashWithdrawn = 0m,
+    string RegisterId = WorkSession.DefaultRegisterId);
 
-public record AdminWithdrawCashRequest(decimal Amount, string Reason);
+public record AdminWithdrawCashRequest(decimal Amount, string Reason, int? ExpectedOpenSessionId = null);
 
 public record CashTransactionDto(
     int Id,
@@ -57,4 +61,5 @@ public record CashTransactionDto(
     CashTransactionType Type,
     decimal Amount,
     string Reason,
-    DateTime CreatedAt);
+    DateTime CreatedAt,
+    string RegisterId = WorkSession.DefaultRegisterId);

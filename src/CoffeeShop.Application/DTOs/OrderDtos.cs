@@ -12,7 +12,8 @@ public record CheckoutRequest(
     PaymentMethod PaymentMethod,
     string? VoucherCode,
     decimal? CustomDiscountPercent,
-    IReadOnlyList<CartItemRequest> Items);
+    IReadOnlyList<CartItemRequest> Items,
+    int? WorkSessionId = null);
 
 public record OrderItemDto(
     int ProductId,

@@ -44,8 +44,8 @@ public class WarehouseControl : UserControl
         Padding = new Padding(16);
 
         var tabs = new TabControl { Dock = DockStyle.Fill, Font = CoffeeTheme.BodyBoldFont };
-        var tabStock = new TabPage("Tồn kho nguyên liệu") { BackColor = CoffeeTheme.Cream, Padding = new Padding(8) };
-        var tabLogs = new TabPage("Lịch sử Nhập / Xuất kho") { BackColor = CoffeeTheme.Cream, Padding = new Padding(8) };
+        var tabStock = new TabPage("Tồn kho") { BackColor = CoffeeTheme.Cream, Padding = new Padding(8) };
+        var tabLogs = new TabPage("Lịch sử kho") { BackColor = CoffeeTheme.Cream, Padding = new Padding(8) };
 
         BuildStockTab(tabStock);
         BuildLogsTab(tabLogs);
@@ -76,16 +76,16 @@ public class WarehouseControl : UserControl
         _chkLowStockOnly.Padding = new Padding(6, 6, 10, 0);
         _chkLowStockOnly.CheckedChanged += async (_, _) => await LoadStockAsync();
 
-        var btnAdd = CoffeeTheme.CreateSuccessButton("+ Thêm NL mới", 130, 32);
+        var btnAdd = CoffeeTheme.CreatePrimaryButton("+ Thêm nguyên liệu", 150, 32);
         btnAdd.Click += async (_, _) => await OpenAddIngredientAsync();
 
-        var btnImport = CoffeeTheme.CreatePrimaryButton("Nhập kho", 110, 32);
+        var btnImport = CoffeeTheme.CreateSecondaryButton("Nhập kho", 100, 32);
         btnImport.Click += async (_, _) => await OpenImportAsync();
 
-        var btnExport = CoffeeTheme.CreateDangerButton("Xuất kho", 110, 32);
+        var btnExport = CoffeeTheme.CreateSecondaryButton("Xuất kho", 100, 32);
         btnExport.Click += async (_, _) => await OpenExportAsync();
 
-        var btnSaveMin = CoffeeTheme.CreateSecondaryButton("Lưu ngưỡng tối thiểu", 160, 32);
+        var btnSaveMin = CoffeeTheme.CreateSecondaryButton("Lưu ngưỡng", 115, 32);
         btnSaveMin.Click += async (_, _) => await SaveMinStocksAsync();
 
         flow.Controls.AddRange(new Control[]

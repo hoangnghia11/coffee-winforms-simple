@@ -197,7 +197,7 @@ public class OrderServiceTests
         await shiftSvc.StartShiftAsync(staffId, 100000m);
         Assert.False((await orderSvc.CheckoutAsync(new CheckoutRequest(staffId, PaymentMethod.Cash, "ADMINVIP", 50m, [new CartItemRequest(black.Id, 1)]))).Success);
 
-        await shiftSvc.StartShiftAsync(adminId, 100000m);
+        await shiftSvc.StartShiftAsync(adminId, 100000m, (await shiftSvc.GetAnyActiveSessionAsync())!.Id);
         // Invalid ADMINVIP custom percents
         Assert.False((await orderSvc.CheckoutAsync(new CheckoutRequest(adminId, PaymentMethod.Cash, "ADMINVIP", null, [new CartItemRequest(black.Id, 1)]))).Success);
         Assert.False((await orderSvc.CheckoutAsync(new CheckoutRequest(adminId, PaymentMethod.Cash, "ADMINVIP", -5m, [new CartItemRequest(black.Id, 1)]))).Success);
@@ -259,7 +259,7 @@ public class OrderServiceTests
         await shiftSvc.StartShiftAsync(staffId, 100000m);
         var oStaff = (await orderSvc.CheckoutAsync(new CheckoutRequest(staffId, PaymentMethod.Cash, null, null, [new CartItemRequest(black.Id, 1)]))).Data!;
 
-        await shiftSvc.StartShiftAsync(adminId, 100000m);
+        await shiftSvc.StartShiftAsync(adminId, 100000m, (await shiftSvc.GetAnyActiveSessionAsync())!.Id);
         var oAdmin = (await orderSvc.CheckoutAsync(new CheckoutRequest(adminId, PaymentMethod.Cash, null, null, [new CartItemRequest(black.Id, 1)]))).Data!;
         await orderSvc.CancelOrderAsync(oAdmin.Id, adminId, "Test filter");
 
@@ -270,5 +270,52 @@ public class OrderServiceTests
         Assert.Single(await orderSvc.GetOrdersAsync(new OrderFilterRequest(today, today, Search: oStaff.OrderCode)));
         Assert.Single(await orderSvc.GetOrdersAsync(new OrderFilterRequest(today, today, Search: "Quản trị viên")));
         Assert.Empty(await orderSvc.GetOrdersAsync(new OrderFilterRequest(today.AddDays(-5), today.AddDays(-2))));
+    }
+
+    [Fact]
+    public async Task Checkout_RejectsWarehouseStaffAndMismatchedWorkSessionId()
+    {
+        await using var fx = new TestDbFixture();
+        await fx.InitializeAndSeedAsync();
+
+        var shiftSvc = fx.CreateShiftService();
+        var menuSvc = fx.CreateMenuService();
+        var orderSvc = fx.CreateOrderService();
+
+        int staffId, warehouseId;
+        await using (var db = await fx.DbFactory.CreateDbContextAsync())
+        {
+            staffId = (await db.Users.SingleAsync(u => u.Username == "staff")).Id;
+            warehouseId = (await db.Users.SingleAsync(u => u.Username == "thukho")).Id;
+        }
+
+        var black = (await menuSvc.GetProductsAsync()).Single(p => p.Name == "Cà phê Đen");
+        var shift1 = await shiftSvc.StartShiftAsync(staffId, 100000m);
+        Assert.True(shift1.Success);
+
+        // WarehouseStaff cannot checkout even while a shift is open
+        var whCheckout = await orderSvc.CheckoutAsync(new CheckoutRequest(
+            warehouseId, PaymentMethod.Cash, null, null, [new CartItemRequest(black.Id, 1)], shift1.Data!.Id));
+        Assert.False(whCheckout.Success);
+
+        // Mismatched WorkSessionId is rejected
+        var wrongSession = await orderSvc.CheckoutAsync(new CheckoutRequest(
+            staffId, PaymentMethod.Cash, null, null, [new CartItemRequest(black.Id, 1)], shift1.Data.Id + 999));
+        Assert.False(wrongSession.Success);
+
+        // Matching WorkSessionId succeeds
+        var ok = await orderSvc.CheckoutAsync(new CheckoutRequest(
+            staffId, PaymentMethod.Cash, null, null, [new CartItemRequest(black.Id, 1)], shift1.Data.Id));
+        Assert.True(ok.Success);
+        Assert.Equal(shift1.Data.Id, ok.Data!.WorkSessionId);
+
+        // After closing shift1 and opening shift2, stale shift1 ID is rejected
+        Assert.True((await shiftSvc.EndShiftAsync(staffId, 125000m, null, shift1.Data.Id)).Success);
+        var shift2 = await shiftSvc.StartShiftAsync(staffId, 125000m);
+        Assert.True(shift2.Success);
+
+        var staleSession = await orderSvc.CheckoutAsync(new CheckoutRequest(
+            staffId, PaymentMethod.Cash, null, null, [new CartItemRequest(black.Id, 1)], shift1.Data.Id));
+        Assert.False(staleSession.Success);
     }
 }

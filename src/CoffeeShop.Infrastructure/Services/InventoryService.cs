@@ -61,7 +61,7 @@ public class InventoryService : IInventoryService
             return ServiceResult<IngredientDto>.Fail("Số lượng và giá trị không được âm.");
 
         await using var db = await _dbFactory.CreateDbContextAsync();
-        await using var tx = await db.Database.BeginTransactionAsync();
+        await using var tx = await db.BeginWriteTransactionAsync();
 
         var user = await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId && u.IsActive);
         if (user is null || (user.Role != UserRole.Admin && user.Role != UserRole.WarehouseStaff))
@@ -129,7 +129,7 @@ public class InventoryService : IInventoryService
             return ServiceResult.Fail("Chi phí nhập không được âm.");
 
         await using var db = await _dbFactory.CreateDbContextAsync();
-        await using var tx = await db.Database.BeginTransactionAsync();
+        await using var tx = await db.BeginWriteTransactionAsync();
 
         var user = await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId && u.IsActive);
         if (user is null || (user.Role != UserRole.Admin && user.Role != UserRole.WarehouseStaff))
@@ -179,7 +179,7 @@ public class InventoryService : IInventoryService
             return ServiceResult.Fail("Vui lòng nhập lý do xuất kho.");
 
         await using var db = await _dbFactory.CreateDbContextAsync();
-        await using var tx = await db.Database.BeginTransactionAsync();
+        await using var tx = await db.BeginWriteTransactionAsync();
 
         var user = await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId && u.IsActive);
         if (user is null || (user.Role != UserRole.Admin && user.Role != UserRole.WarehouseStaff))
@@ -220,7 +220,7 @@ public class InventoryService : IInventoryService
             return ServiceResult<int>.Ok(0, "Không có dữ liệu thay đổi.");
 
         await using var db = await _dbFactory.CreateDbContextAsync();
-        await using var tx = await db.Database.BeginTransactionAsync();
+        await using var tx = await db.BeginWriteTransactionAsync();
 
         var ids = items.Select(x => x.IngredientId).Distinct().ToList();
         var ingredients = await db.Ingredients

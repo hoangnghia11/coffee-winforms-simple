@@ -4,8 +4,12 @@ namespace CoffeeShop.Domain.Entities;
 
 public class WorkSession
 {
+    public const string DefaultRegisterId = "MAIN";
+
     public int Id { get; set; }
     public int UserId { get; set; }
+    public string RegisterId { get; set; } = DefaultRegisterId;
+    public int? ClosedByUserId { get; set; }
     public DateTime StartTime { get; set; } = DateTime.Now;
     public DateTime? EndTime { get; set; }
     public decimal StartCash { get; set; }

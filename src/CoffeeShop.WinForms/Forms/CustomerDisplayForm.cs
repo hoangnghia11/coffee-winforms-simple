@@ -228,46 +228,62 @@ public class CustomerDisplayForm : Form
 
     private async Task LoadCustomerQrAsync(decimal amount, string memo, CancellationToken ct)
     {
-        var qrImg = await ImageHelper.LoadVietQrAsync(_settings, amount, memo, ct);
-        if (ct.IsCancellationRequested || IsDisposed)
+        Image? qrImg = null;
+        try
+        {
+            qrImg = await ImageHelper.LoadVietQrAsync(_settings, amount, memo, ct);
+        }
+        catch (OperationCanceledException)
         {
             qrImg?.Dispose();
             return;
         }
-
-        void ApplyUi()
+        catch
         {
-            if (ct.IsCancellationRequested || IsDisposed)
+            qrImg?.Dispose();
+            qrImg = null;
+        }
+
+        void ApplyResult()
+        {
+            if (ct.IsCancellationRequested || IsDisposed || Disposing)
             {
                 qrImg?.Dispose();
                 return;
             }
 
             ClearQrImage();
-            if (qrImg is not null)
-            {
-                _picQr.Image = qrImg;
-                _picQr.Visible = true;
-                _lblStateDetail.Text =
-                    $"Ngân hàng: {_settings.BankCode}  |  STK: {_settings.BankAccountNo}\n" +
-                    $"Chủ TK: {_settings.BankAccountName}\n" +
-                    $"SỐ TIỀN: {FormatHelper.Currency(amount)}";
-            }
-            else
-            {
-                _picQr.Visible = false;
-                _lblStateDetail.Text =
-                    $"\nNgân hàng: {_settings.BankCode}\n" +
-                    $"Số tài khoản: {_settings.BankAccountNo}\n" +
-                    $"Chủ tài khoản: {_settings.BankAccountName}\n\n" +
-                    $"SỐ TIỀN: {FormatHelper.Currency(amount)}";
-            }
+            _picQr.Image = qrImg;
+            _picQr.Visible = qrImg is not null;
+            _lblStateTitle.Text = qrImg is not null ? "QUÉT MÃ THANH TOÁN" : "CHUYỂN KHOẢN";
+            _lblStateDetail.Text =
+                $"Ngân hàng: {_settings.BankCode}\n" +
+                $"Số tài khoản: {_settings.BankAccountNo}\n" +
+                $"Chủ tài khoản: {_settings.BankAccountName}\n\n" +
+                $"SỐ TIỀN: {FormatHelper.Currency(amount)}";
+        }
+
+        if (ct.IsCancellationRequested || IsDisposed || Disposing)
+        {
+            qrImg?.Dispose();
+            return;
         }
 
         if (InvokeRequired)
-            BeginInvoke((Action)ApplyUi);
+        {
+            try
+            {
+                BeginInvoke(ApplyResult);
+            }
+            catch
+            {
+                qrImg?.Dispose();
+            }
+        }
         else
-            ApplyUi();
+        {
+            ApplyResult();
+        }
     }
 
     public void ShowPaymentSuccess()
@@ -413,7 +429,7 @@ public class CustomerDisplayForm : Form
 
     private void DisposeCartControls()
     {
-        foreach (Control c in _cartBody.Controls)
+        foreach (var c in _cartBody.Controls.Cast<Control>().ToArray())
         {
             foreach (Control child in c.Controls)
             {

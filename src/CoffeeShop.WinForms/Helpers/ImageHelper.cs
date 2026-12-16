@@ -120,39 +120,101 @@ public static class ImageHelper
         });
     }
 
+    public static Image? LoadCustomQrImage(string? customQrImagePath)
+    {
+        var customPath = ResolvePath(customQrImagePath);
+        if (string.IsNullOrEmpty(customPath) || !File.Exists(customPath))
+            return null;
+
+        try
+        {
+            var fileBytes = File.ReadAllBytes(customPath);
+            using var ms = new MemoryStream(fileBytes);
+            using var original = Image.FromStream(ms, useEmbeddedColorManagement: false, validateImageData: true);
+            return ResizeToFit(original, 320);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
     public static async Task<Image?> LoadVietQrAsync(
         CoffeeShop.Application.Common.AppSettings settings,
         decimal amount,
         string memo,
         CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(settings.BankCode) || string.IsNullOrWhiteSpace(settings.BankAccountNo))
+        if (ct.IsCancellationRequested)
             return null;
 
-        var roundedAmount = Math.Max(0L, (long)Math.Round(amount, MidpointRounding.AwayFromZero));
-        var url =
-            $"https://img.vietqr.io/image/{Uri.EscapeDataString(settings.BankCode.Trim())}-{Uri.EscapeDataString(settings.BankAccountNo.Trim())}-compact.png" +
-            $"?amount={roundedAmount}&addInfo={Uri.EscapeDataString(memo ?? string.Empty)}&accountName={Uri.EscapeDataString(settings.BankAccountName ?? string.Empty)}";
-
-        var cacheKey = $"vietqr|{url}";
-        if (_cache.TryGetValue(cacheKey, out var existing))
+        if (!string.IsNullOrWhiteSpace(settings.CustomQrImagePath))
         {
-            lock (existing.Value.SyncRoot)
-                return new Bitmap(existing.Value.Bitmap);
+            try
+            {
+                var customImg = await Task.Run(() => LoadCustomQrImage(settings.CustomQrImagePath), ct).ConfigureAwait(false);
+                if (ct.IsCancellationRequested)
+                {
+                    customImg?.Dispose();
+                    return null;
+                }
+
+                if (customImg is not null)
+                    return customImg;
+            }
+            catch (OperationCanceledException)
+            {
+                return null;
+            }
         }
+
+        if (amount < 0m || amount > long.MaxValue ||
+            string.IsNullOrWhiteSpace(settings.BankCode) || string.IsNullOrWhiteSpace(settings.BankAccountNo))
+            return null;
 
         try
         {
+            var roundedAmount = (long)Math.Round(amount, MidpointRounding.AwayFromZero);
+            var url =
+                $"https://img.vietqr.io/image/{Uri.EscapeDataString(settings.BankCode.Trim())}-{Uri.EscapeDataString(settings.BankAccountNo.Trim())}-compact.png" +
+                $"?amount={roundedAmount}&addInfo={Uri.EscapeDataString(memo ?? string.Empty)}&accountName={Uri.EscapeDataString(settings.BankAccountName ?? string.Empty)}";
             var bytes = await _httpClient.GetByteArrayAsync(url, ct).ConfigureAwait(false);
-            var entry = GetOrAddEntry(cacheKey, () =>
-            {
-                using var ms = new MemoryStream(bytes);
-                using var original = Image.FromStream(ms);
-                return ResizeToFit(original, 320);
-            });
+            if (ct.IsCancellationRequested) return null;
+            using var ms = new MemoryStream(bytes);
+            using var original = Image.FromStream(ms, useEmbeddedColorManagement: false, validateImageData: true);
+            return ResizeToFit(original, 320);
+        }
+        catch
+        {
+            return null;
+        }
+    }
 
-            lock (entry.SyncRoot)
-                return new Bitmap(entry.Bitmap);
+    public static string? CopyQrImageToAssets(string sourceFilePath)
+    {
+        if (string.IsNullOrWhiteSpace(sourceFilePath) || !File.Exists(sourceFilePath))
+            return null;
+
+        try
+        {
+            using (var fs = File.OpenRead(sourceFilePath))
+            using (var img = Image.FromStream(fs, useEmbeddedColorManagement: false, validateImageData: true))
+            {
+                // Validated readable image before creating destination folder or copying
+            }
+
+            var targetDir = Path.Combine(AppContext.BaseDirectory, "Assets", "Images", "qr");
+            Directory.CreateDirectory(targetDir);
+
+            var ext = Path.GetExtension(sourceFilePath).ToLowerInvariant();
+            if (ext is not (".jpg" or ".jpeg" or ".png" or ".bmp"))
+                ext = ".png";
+
+            var fileName = $"qr_{DateTime.Now:yyyyMMddHHmmss}_{Guid.NewGuid().ToString("N")[..6]}{ext}";
+            var targetPath = Path.Combine(targetDir, fileName);
+            File.Copy(sourceFilePath, targetPath, overwrite: true);
+
+            return $"Assets/Images/qr/{fileName}";
         }
         catch
         {

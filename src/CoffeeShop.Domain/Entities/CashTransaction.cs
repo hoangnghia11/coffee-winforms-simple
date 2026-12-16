@@ -7,6 +7,7 @@ public class CashTransaction
     public int Id { get; set; }
     public int? WorkSessionId { get; set; }
     public int UserId { get; set; }
+    public string RegisterId { get; set; } = WorkSession.DefaultRegisterId;
     public CashTransactionType Type { get; set; } = CashTransactionType.AdminWithdrawal;
     public decimal Amount { get; set; }
     public string Reason { get; set; } = string.Empty;

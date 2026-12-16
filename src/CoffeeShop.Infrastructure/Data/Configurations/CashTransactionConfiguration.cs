@@ -9,6 +9,7 @@ public class CashTransactionConfiguration : IEntityTypeConfiguration<CashTransac
     public void Configure(EntityTypeBuilder<CashTransaction> builder)
     {
         builder.ToTable("CashTransactions");
+        builder.Property(x => x.RegisterId).HasMaxLength(32).HasDefaultValue(WorkSession.DefaultRegisterId);
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Amount).HasPrecision(18, 2);
         builder.Property(x => x.Reason).IsRequired().HasMaxLength(500);

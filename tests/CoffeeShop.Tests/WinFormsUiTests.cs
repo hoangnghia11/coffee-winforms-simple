@@ -1,3 +1,4 @@
+using System.Globalization;
 using CoffeeShop.Application.Common;
 using CoffeeShop.Application.DTOs;
 using CoffeeShop.Application.Interfaces;
@@ -45,6 +46,102 @@ public class WinFormsUiTests
                 list.AddRange(FindControls<T>(child));
         }
         return list;
+    }
+
+    [Fact]
+    public void ProfilePicker_SwitchesStaffKeepingCurrentPosCartAndSearch()
+    {
+        StaTestRunner.RunAsync(async step =>
+        {
+            await using var fx = new TestDbFixture();
+            await fx.InitializeAndSeedAsync();
+            var settings = new AppSettings { EnforceStaffSchedule = false };
+            await using var sp = fx.CreateServiceProvider(settings);
+            var session = sp.GetRequiredService<AppSession>();
+            var auth = sp.GetRequiredService<IAuthService>();
+            var shift = sp.GetRequiredService<IShiftService>();
+            var user = (await auth.LoginAsync("staff", "123456")).User!;
+            var added = await fx.CreateUserScheduleService().SaveUserAsync(
+                new SaveUserRequest(null, "Thu ngân hai", "staff2", "123456", UserRole.Staff, true));
+            session.SetUser(user);
+            var second = (await auth.LoginAsync(added.Data!.Username, "123456")).User!;
+            Assert.False(session.TryAddUser((await auth.LoginAsync("thukho", "123456")).User!));
+            Assert.False(session.TryAddUser((await auth.LoginAsync("admin", "123456")).User!));
+            Assert.True((await shift.StartShiftAsync(user.Id, 100000m)).Success);
+
+            using var main = new MainForm(sp, session, settings, shift);
+            ConfigureOffScreenForm(main);
+            main.WindowState = FormWindowState.Normal;
+            main.Size = new Size(1200, 720);
+            main.Show();
+            await StaTestRunner.YieldUiAsync();
+            await main.NavigateAsync("pos");
+            var pos = Assert.Single(FindControls<PosControl>(main));
+            var search = FindControls<TextBox>(pos).Single(t => t.PlaceholderText.Contains("Tìm nhanh"));
+            search.Text = "Latte";
+            var card = Assert.Single(FindControls<Panel>(pos), c => c.Visible && c.Size == new Size(164, 212));
+            const System.Reflection.BindingFlags protectedInstance = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            typeof(Control).GetMethod("OnClick", protectedInstance)!.Invoke(card, [EventArgs.Empty]);
+            var row = Assert.Single(FindControls<Panel>(pos), p => Equals(p.Tag, "cart-row"));
+
+            var picker = FindControls<ComboBox>(main).Single(c => c.AccessibleName == "Tài khoản đang thao tác");
+            Assert.True(picker.Visible);
+            var commitSelection = typeof(ComboBox).GetMethod("OnSelectionChangeCommitted", protectedInstance)!;
+
+            using var fillLogin = new System.Windows.Forms.Timer { Interval = 50 };
+            fillLogin.Tick += (_, _) =>
+            {
+                var dialog = System.Windows.Forms.Application.OpenForms.OfType<LoginForm>().FirstOrDefault();
+                if (dialog is null) return;
+
+                fillLogin.Stop();
+                var fields = FindControls<TextBox>(dialog);
+                fields.Single(t => !t.UseSystemPasswordChar).Text = second.Username;
+                fields.Single(t => t.UseSystemPasswordChar).Text = "123456";
+                dialog.AcceptButton!.PerformClick();
+            };
+            fillLogin.Start();
+            picker.SelectedIndex = picker.Items.Count - 1;
+            commitSelection.Invoke(picker, [EventArgs.Empty]);
+
+            Assert.Contains(second, session.Users);
+            Assert.False(session.TryAddUser(second));
+            Assert.Equal(user, session.CurrentUser);
+            picker.SelectedIndex = 1;
+            commitSelection.Invoke(picker, [EventArgs.Empty]);
+            await StaTestRunner.YieldUiAsync();
+
+            Assert.Equal(second, session.CurrentUser);
+            Assert.True(pos.Visible);
+            Assert.Equal("Latte", search.Text);
+            Assert.Same(row, Assert.Single(FindControls<Panel>(pos), p => Equals(p.Tag, "cart-row")));
+        });
+    }
+
+    [Fact]
+    public void QrFallback_OutOfRangeAmountKeepsBothPaymentViewsUsable()
+    {
+        StaTestRunner.RunAsync(async step =>
+        {
+            var settings = new AppSettings();
+            Assert.Null(await ImageHelper.LoadVietQrAsync(settings, decimal.MaxValue, "test"));
+
+            using var payment = new PaymentDialog((decimal)long.MaxValue + 1m, settings);
+            ConfigureOffScreenForm(payment);
+            payment.Show();
+            var transfer = FindControls<RadioButton>(payment).Single(b => b.Text.Contains("QR"));
+            transfer.Checked = true;
+            Assert.Contains(FindControls<Label>(payment), l => l.Text.Contains("Không tải được QR"));
+            Assert.Equal(PaymentMethod.Transfer, payment.SelectedMethod);
+
+            using var customer = new CustomerDisplayForm(settings);
+            ConfigureOffScreenForm(customer);
+            customer.Show();
+            customer.ShowTransferPayment(decimal.MaxValue);
+            Assert.Contains(FindControls<Label>(customer), l => l.Text == "CHUYỂN KHOẢN");
+            customer.ShowWelcome();
+            Assert.Contains(FindControls<Label>(customer), l => l.Text == settings.StoreName);
+        });
     }
 
     [Fact]
@@ -313,7 +410,7 @@ public class WinFormsUiTests
                 await StaTestRunner.YieldUiAsync();
                 if (seeded)
                 {
-                    var btnToggle = FindControls<Button>(vouchers).Single(b => b.Text == "Bật / Tắt mã");
+                    var btnToggle = FindControls<Button>(vouchers).Single(b => b.Text == "Bật / Tắt");
                     btnToggle.PerformClick();
                     await StaTestRunner.YieldUiAsync(30);
                 }
@@ -666,10 +763,10 @@ public class WinFormsUiTests
         using var grid = new DataGridView();
         CoffeeTheme.StyleDataGridView(grid);
 
-        Assert.Equal(CoffeeTheme.Espresso, grid.ColumnHeadersDefaultCellStyle.BackColor);
-        Assert.Equal(Color.White, grid.ColumnHeadersDefaultCellStyle.ForeColor);
-        Assert.Equal(CoffeeTheme.Espresso, grid.ColumnHeadersDefaultCellStyle.SelectionBackColor);
-        Assert.Equal(Color.White, grid.ColumnHeadersDefaultCellStyle.SelectionForeColor);
+        Assert.Equal(CoffeeTheme.Cream, grid.ColumnHeadersDefaultCellStyle.BackColor);
+        Assert.Equal(CoffeeTheme.TextPrimary, grid.ColumnHeadersDefaultCellStyle.ForeColor);
+        Assert.Equal(CoffeeTheme.Cream, grid.ColumnHeadersDefaultCellStyle.SelectionBackColor);
+        Assert.Equal(CoffeeTheme.TextPrimary, grid.ColumnHeadersDefaultCellStyle.SelectionForeColor);
     }
 
     [Fact]
@@ -687,17 +784,188 @@ public class WinFormsUiTests
             PaymentMethod.Transfer, OrderStatus.Paid, null, null, null, items);
 
         using var receiptDoc = ReceiptPrintHelper.BuildReceiptDocument(order, settings);
-        var receiptCtrl = new System.Drawing.Printing.PreviewPrintController();
-        receiptDoc.PrintController = receiptCtrl;
-        receiptDoc.Print();
-        var receiptPages = receiptCtrl.GetPreviewPageInfo();
-        Assert.True(receiptPages.Length >= 1);
-
         using var stickerDoc = ReceiptPrintHelper.BuildStickerDocument(order);
-        var stickerCtrl = new System.Drawing.Printing.PreviewPrintController();
-        stickerDoc.PrintController = stickerCtrl;
-        stickerDoc.Print();
-        var stickerPages = stickerCtrl.GetPreviewPageInfo();
-        Assert.Equal(3, stickerPages.Length); // 2 + 1 = 3 cup stickers
+        Assert.Equal("HoaDon_ORD-PRINT-01", receiptDoc.DocumentName);
+        Assert.Equal("TemCoc_ORD-PRINT-01", stickerDoc.DocumentName);
+
+        var receiptBitmaps = ReceiptPrintHelper.RenderReceiptPages(order, settings);
+        try
+        {
+            Assert.True(receiptBitmaps.Count >= 1);
+            Assert.Equal(300, receiptBitmaps[0].Width);
+        }
+        finally
+        {
+            foreach (var bmp in receiptBitmaps) bmp.Dispose();
+        }
+
+        var stickerBitmaps = ReceiptPrintHelper.RenderStickerPages(order);
+        try
+        {
+            Assert.Equal(3, stickerBitmaps.Count); // 2 + 1 = 3 cup stickers
+            Assert.Equal(200, stickerBitmaps[0].Width);
+        }
+        finally
+        {
+            foreach (var bmp in stickerBitmaps) bmp.Dispose();
+        }
+    }
+
+    [Fact]
+    public void PaymentDialog_UpdatesChangeLiveOnTextChange()
+    {
+        StaTestRunner.Run(() =>
+        {
+            using var dlg = new PaymentDialog(85500m, new AppSettings());
+            var num = FindControls<NumericUpDown>(dlg).Single();
+            var lblChange = FindControls<Label>(dlg).Single(l => l.Text.Contains("Tiền thối") || l.Text.Contains("Còn thiếu"));
+
+            num.Text = "100000";
+            Assert.Contains(FormatHelper.Currency(14500m), lblChange.Text);
+
+            num.Text = "50000";
+            Assert.Contains("Còn thiếu", lblChange.Text);
+            Assert.Contains(FormatHelper.Currency(35500m), lblChange.Text);
+        });
+    }
+
+    [Fact]
+    public void ReceiptPrintHelper_BuildBitmapPreviewForm_WorksWithoutPrinter()
+    {
+        StaTestRunner.Run(() =>
+        {
+            var settings = new AppSettings();
+            var order = new OrderDto(
+                1, "ORD-PREV-01", 1, "Thu Ngân A", 1, DateTime.Now,
+                45000m, null, 0m, 0m, 45000m,
+                PaymentMethod.Cash, OrderStatus.Paid, null, null, null,
+                new List<OrderItemDto> { new(1, "Latte Đá", 1, 45000m, 8900m, null) });
+
+            var pages = ReceiptPrintHelper.RenderReceiptPages(order, settings);
+            try
+            {
+                using var previewForm = ReceiptPrintHelper.BuildBitmapPreviewForm(order, settings, pages);
+                Assert.Contains("ORD-PREV-01", previewForm.Text);
+                Assert.NotEmpty(FindControls<PictureBox>(previewForm));
+            }
+            finally
+            {
+                foreach (var p in pages) p.Dispose();
+            }
+        });
+    }
+
+    [Fact]
+    public async Task AppSettingsStore_SavesQrSettingsAndLoadsCustomQrImage()
+    {
+        var tempConfig = Path.Combine(Path.GetTempPath(), $"appsettings_test_{Guid.NewGuid():N}.json");
+        var tempQr = Path.Combine(Path.GetTempPath(), $"qr_test_{Guid.NewGuid():N}.png");
+        try
+        {
+            File.WriteAllText(tempConfig, "{\"ConnectionStrings\":{\"DefaultConnection\":\"Server=.\"},\"AppSettings\":{\"StoreName\":\"Test\"}}");
+            using (var bmp = new Bitmap(64, 64))
+                bmp.Save(tempQr, System.Drawing.Imaging.ImageFormat.Png);
+
+            var settings = new AppSettings
+            {
+                BankCode = "VCB",
+                BankAccountNo = "999888777",
+                BankAccountName = "NGUYEN VAN TEST",
+                CustomQrImagePath = tempQr
+            };
+
+            AppSettingsStore.SaveQrSettings(settings, tempConfig);
+            var savedJson = File.ReadAllText(tempConfig);
+            Assert.Contains("VCB", savedJson);
+            Assert.Contains("999888777", savedJson);
+            Assert.Contains("NGUYEN VAN TEST", savedJson);
+            Assert.Contains("DefaultConnection", savedJson);
+
+            using var loaded = await ImageHelper.LoadVietQrAsync(settings, 50000m, "TEST");
+            Assert.NotNull(loaded);
+            Assert.Equal(64, loaded!.Width);
+        }
+        finally
+        {
+            if (File.Exists(tempConfig)) File.Delete(tempConfig);
+            if (File.Exists(tempQr)) File.Delete(tempQr);
+        }
+    }
+
+    [Fact]
+    public void PaymentDialog_LiveNumericTextParser_RejectsNegativesAndEmpty_AndParsesCultureNumbers()
+    {
+        var originalCulture = Thread.CurrentThread.CurrentCulture;
+        try
+        {
+            Thread.CurrentThread.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
+
+            Assert.False(PaymentDialog.TryParseLiveNumericText(null, out _));
+            Assert.False(PaymentDialog.TryParseLiveNumericText("", out _));
+            Assert.False(PaymentDialog.TryParseLiveNumericText("   ", out _));
+            Assert.False(PaymentDialog.TryParseLiveNumericText("-50000", out _));
+            Assert.Equal(0m, PaymentDialog.ParseLiveNumericText("-50000"));
+            Assert.Equal(0m, PaymentDialog.ParseLiveNumericText("   "));
+
+            Assert.True(PaymentDialog.TryParseLiveNumericText("500.00", out var decEn));
+            Assert.Equal(500m, decEn);
+            Assert.Equal(50000m, PaymentDialog.ParseLiveNumericText("50,000 đ"));
+
+            Thread.CurrentThread.CurrentCulture = CultureInfo.GetCultureInfo("vi-VN");
+            Assert.True(PaymentDialog.TryParseLiveNumericText("500,00", out var decVi));
+            Assert.Equal(500m, decVi);
+            Assert.Equal(50000m, PaymentDialog.ParseLiveNumericText("50.000 đ"));
+        }
+        finally
+        {
+            Thread.CurrentThread.CurrentCulture = originalCulture;
+        }
+    }
+
+    [Fact]
+    public void AppSettingsStore_SaveQrSettings_HandlesCommentsTrailingCommasPreservesSectionsAndWritesUnescapedVietnamese()
+    {
+        var tempConfig = Path.Combine(Path.GetTempPath(), $"appsettings_qr_vn_{Guid.NewGuid():N}.json");
+        try
+        {
+            const string jsonWithComments = """
+                {
+                  // Database connection must be preserved
+                  "ConnectionStrings": {
+                    "DefaultConnection": "Server=.;Database=CoffeeShopDb;",
+                  },
+                  /* Existing store settings */
+                  "AppSettings": {
+                    "RegisterId": "POS-1",
+                    "StoreName": "Cà phê Nguyễn Văn",
+                    "CustomQrImagePath": "old_qr.png",
+                  },
+                }
+                """;
+            File.WriteAllText(tempConfig, jsonWithComments);
+
+            var settings = new AppSettings
+            {
+                BankCode = "MB",
+                BankAccountNo = "0123456789",
+                BankAccountName = "NGUYỄN VĂN CÀ PHÊ",
+                CustomQrImagePath = null
+            };
+
+            AppSettingsStore.SaveQrSettings(settings, tempConfig);
+
+            var savedJson = File.ReadAllText(tempConfig);
+            Assert.Contains("ConnectionStrings", savedJson);
+            Assert.Contains("Server=.;Database=CoffeeShopDb;", savedJson);
+            Assert.Contains("POS-1", savedJson);
+            Assert.Contains("Cà phê Nguyễn Văn", savedJson);
+            Assert.Contains("NGUYỄN VĂN CÀ PHÊ", savedJson);
+            Assert.DoesNotContain("\\u", savedJson);
+            Assert.DoesNotContain("CustomQrImagePath", savedJson);
+        }
+        finally
+        {
+            if (File.Exists(tempConfig)) File.Delete(tempConfig);
+        }
     }
 }

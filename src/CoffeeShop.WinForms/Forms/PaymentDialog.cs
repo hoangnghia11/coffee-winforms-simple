@@ -1,3 +1,4 @@
+using System.Globalization;
 using CoffeeShop.Application.Common;
 using CoffeeShop.Domain.Enums;
 using CoffeeShop.WinForms.Helpers;
@@ -20,7 +21,6 @@ public class PaymentDialog : Form
     private readonly Label _lblTransferInfo = new();
 
     private CancellationTokenSource? _qrCts;
-    private bool _qrLoaded;
 
     public PaymentMethod SelectedMethod { get; private set; } = PaymentMethod.Cash;
 
@@ -73,16 +73,25 @@ public class PaymentDialog : Form
             SelectedMethod = PaymentMethod.Cash;
             _cashPanel.Visible = true;
             _transferPanel.Visible = false;
+            CancelQrLoad();
             onMethodChanged?.Invoke(PaymentMethod.Cash);
         };
-        _rbTransfer.CheckedChanged += (_, _) =>
+        _rbTransfer.CheckedChanged += async (_, _) =>
         {
             if (!_rbTransfer.Checked) return;
             SelectedMethod = PaymentMethod.Transfer;
             _cashPanel.Visible = false;
             _transferPanel.Visible = true;
             onMethodChanged?.Invoke(PaymentMethod.Transfer);
-            EnsureQrLoaded();
+            try
+            {
+                await EnsureQrLoadedAsync();
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed && !Disposing)
+                    _lblTransferInfo.Text = FormatTransferDetails($"Không tải được QR: {ex.Message}");
+            }
         };
 
         methodBox.Controls.AddRange(new Control[] { _rbCash, _rbTransfer });
@@ -90,8 +99,10 @@ public class PaymentDialog : Form
         // Cash panel
         _cashPanel.Location = new Point(24, 116);
         _cashPanel.Size = new Size(442, 224);
-        _cashPanel.BorderStyle = BorderStyle.FixedSingle;
+        _cashPanel.BorderStyle = BorderStyle.None;
+        _cashPanel.BackColor = CoffeeTheme.Surface;
         _cashPanel.Padding = new Padding(14);
+        CoffeeTheme.ApplySubtleBorder(_cashPanel);
 
         var lblRec = new Label
         {
@@ -108,6 +119,8 @@ public class PaymentDialog : Form
         _numReceived.ThousandsSeparator = true;
         _numReceived.Value = Math.Clamp(_finalAmount, _numReceived.Minimum, _numReceived.Maximum);
         _numReceived.ValueChanged += (_, _) => UpdateChange();
+        _numReceived.TextChanged += (_, _) => UpdateChange();
+        _numReceived.KeyUp += (_, _) => UpdateChange();
 
         var quickFlow = new FlowLayoutPanel
         {
@@ -132,15 +145,18 @@ public class PaymentDialog : Form
         // Transfer panel with VietQR + Bank Info fallback
         _transferPanel.Location = new Point(24, 116);
         _transferPanel.Size = new Size(442, 224);
-        _transferPanel.BorderStyle = BorderStyle.FixedSingle;
+        _transferPanel.BorderStyle = BorderStyle.None;
+        _transferPanel.BackColor = CoffeeTheme.Surface;
         _transferPanel.Visible = false;
         _transferPanel.Padding = new Padding(12);
+        CoffeeTheme.ApplySubtleBorder(_transferPanel);
 
         _picQr.Location = new Point(12, 16);
         _picQr.Size = new Size(184, 192);
         _picQr.SizeMode = PictureBoxSizeMode.Zoom;
         _picQr.BackColor = CoffeeTheme.Cream;
-        _picQr.BorderStyle = BorderStyle.FixedSingle;
+        _picQr.BorderStyle = BorderStyle.None;
+        CoffeeTheme.ApplySubtleBorder(_picQr);
 
         _lblTransferInfo.Location = new Point(208, 18);
         _lblTransferInfo.Size = new Size(222, 190);
@@ -163,9 +179,10 @@ public class PaymentDialog : Form
         btnPay.Location = new Point(314, 360);
         btnPay.Click += (_, _) =>
         {
-            if (SelectedMethod == PaymentMethod.Cash && _numReceived.Value < _finalAmount)
+            if (SelectedMethod == PaymentMethod.Cash &&
+                (!TryParseLiveNumericText(_numReceived.Text, out var received) || received < _finalAmount))
             {
-                MessageBox.Show("Số tiền khách đưa chưa đủ!", "Thiếu tiền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Số tiền khách đưa không hợp lệ hoặc chưa đủ!", "Thiếu tiền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             DialogResult = DialogResult.OK;
@@ -184,64 +201,114 @@ public class PaymentDialog : Form
         $"Số tiền: {FormatHelper.Currency(_finalAmount)}\n\n" +
         $"{statusLine}";
 
-    private void EnsureQrLoaded()
+    private async Task EnsureQrLoadedAsync()
     {
-        if (_qrLoaded)
+        if (_qrCts is not null || _picQr.Image is not null)
             return;
 
-        _qrLoaded = true;
-        _qrCts?.Cancel();
-        _qrCts?.Dispose();
-        _qrCts = new CancellationTokenSource();
-        var ct = _qrCts.Token;
+        _lblTransferInfo.Text = FormatTransferDetails("Đang tải mã VietQR...");
+        var cts = new CancellationTokenSource();
+        _qrCts = cts;
+        var ct = cts.Token;
 
-        _ = LoadQrAsync(ct);
-    }
-
-    private async Task LoadQrAsync(CancellationToken ct)
-    {
-        var img = await ImageHelper.LoadVietQrAsync(_settings, _finalAmount, $"POS {DateTime.Now:HH}h{DateTime.Now:mm}", ct);
-        if (ct.IsCancellationRequested || IsDisposed)
+        Image? img = null;
+        try
+        {
+            img = await ImageHelper.LoadVietQrAsync(_settings, _finalAmount, $"POS {DateTime.Now:HH}h{DateTime.Now:mm}", ct);
+        }
+        catch (OperationCanceledException)
         {
             img?.Dispose();
             return;
         }
-
-        void Apply()
+        catch
         {
-            if (ct.IsCancellationRequested || IsDisposed)
+            img?.Dispose();
+            img = null;
+        }
+
+        void ApplyResult()
+        {
+            if (ct.IsCancellationRequested || IsDisposed || Disposing)
             {
                 img?.Dispose();
                 return;
             }
 
-            if (_picQr.Image is not null)
+            if (ReferenceEquals(_qrCts, cts))
             {
-                var old = _picQr.Image;
-                _picQr.Image = null;
-                old.Dispose();
+                _qrCts.Dispose();
+                _qrCts = null;
             }
 
-            if (img is not null)
-            {
-                _picQr.Image = img;
-                _lblTransferInfo.Text = FormatTransferDetails("Quét QR & xác nhận đã nhận tiền trước khi bấm Hoàn tất.");
-            }
-            else
-            {
-                _lblTransferInfo.Text = FormatTransferDetails("(Không tải được QR - kiểm tra chuyển khoản thủ công theo STK)");
-            }
+            var old = _picQr.Image;
+            _picQr.Image = img;
+            old?.Dispose();
+
+            _lblTransferInfo.Text = FormatTransferDetails(img is not null
+                ? "Quét QR và kiểm tra đã nhận tiền trước khi xác nhận."
+                : "Không tải được QR. Vui lòng kiểm tra chuyển khoản theo số tài khoản.");
+        }
+
+        if (ct.IsCancellationRequested || IsDisposed || Disposing)
+        {
+            img?.Dispose();
+            return;
         }
 
         if (InvokeRequired)
-            BeginInvoke((Action)Apply);
+        {
+            try
+            {
+                BeginInvoke(ApplyResult);
+            }
+            catch
+            {
+                img?.Dispose();
+            }
+        }
         else
-            Apply();
+        {
+            ApplyResult();
+        }
     }
+
+    private void CancelQrLoad()
+    {
+        _qrCts?.Cancel();
+        _qrCts?.Dispose();
+        _qrCts = null;
+    }
+
+    internal static bool TryParseLiveNumericText(string? text, out decimal value)
+    {
+        value = 0m;
+        if (string.IsNullOrWhiteSpace(text))
+            return false;
+
+        var cleaned = new string(text.Where(c => !char.IsWhiteSpace(c) && c is not ('đ' or 'Đ' or '₫')).ToArray());
+        if (cleaned.Length == 0 ||
+            cleaned.Contains('-') ||
+            cleaned.Contains(CultureInfo.CurrentCulture.NumberFormat.NegativeSign, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        if (!decimal.TryParse(cleaned, NumberStyles.Number, CultureInfo.CurrentCulture, out var parsed) || parsed < 0m)
+            return false;
+
+        value = parsed;
+        return true;
+    }
+
+    internal static decimal ParseLiveNumericText(string? text) =>
+        TryParseLiveNumericText(text, out var value) ? value : 0m;
+
+    private decimal GetLiveReceivedAmount() => ParseLiveNumericText(_numReceived.Text);
 
     private void UpdateChange()
     {
-        var change = _numReceived.Value - _finalAmount;
+        var change = GetLiveReceivedAmount() - _finalAmount;
         if (change >= 0)
         {
             _lblChange.ForeColor = CoffeeTheme.AccentGreen;
@@ -258,9 +325,7 @@ public class PaymentDialog : Form
     {
         if (disposing)
         {
-            _qrCts?.Cancel();
-            _qrCts?.Dispose();
-            _qrCts = null;
+            CancelQrLoad();
             if (_picQr.Image is not null)
             {
                 var img = _picQr.Image;

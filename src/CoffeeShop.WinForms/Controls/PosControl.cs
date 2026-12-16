@@ -18,7 +18,6 @@ public class PosControl : UserControl
     private readonly AppSettings _settings;
     private readonly Action _onShiftChanged;
     private readonly Func<CustomerDisplayForm?>? _getCustomerDisplay;
-    private readonly Action? _onToggleCustomerDisplay;
 
     private readonly FlowLayoutPanel _categoryBar = new();
     private readonly TextBox _txtSearch = new();
@@ -50,6 +49,8 @@ public class PosControl : UserControl
     private string? _appliedVoucherCode;
     private decimal _appliedDiscountPercent;
     private CustomerDisplayForm? _localCustomerDisplay;
+    private int _loadVersion;
+    private bool _isPromptingShift;
 
     public PosControl(
         IMenuService menuService,
@@ -70,7 +71,6 @@ public class PosControl : UserControl
         _settings = settings;
         _onShiftChanged = onShiftChanged;
         _getCustomerDisplay = getCustomerDisplay;
-        _onToggleCustomerDisplay = onToggleCustomerDisplay;
 
         Dock = DockStyle.Fill;
         BackColor = CoffeeTheme.Cream;
@@ -97,12 +97,14 @@ public class PosControl : UserControl
         _txtSearch.Font = new Font("Segoe UI", 10.5F);
         _txtSearch.TextChanged += (_, _) => ApplyProductFilter();
 
-        var btnCustScreen = CoffeeTheme.CreateSecondaryButton("Màn hình khách", 136, 32);
-        btnCustScreen.Dock = DockStyle.Right;
-        btnCustScreen.Click += (_, _) => ToggleCustomerDisplay();
-
         searchRow.Controls.Add(_txtSearch);
-        searchRow.Controls.Add(btnCustScreen);
+        if (onToggleCustomerDisplay is null)
+        {
+            var btnCustScreen = CoffeeTheme.CreateSecondaryButton("Màn hình khách", 136, 32);
+            btnCustScreen.Dock = DockStyle.Right;
+            btnCustScreen.Click += (_, _) => ToggleCustomerDisplay();
+            searchRow.Controls.Add(btnCustScreen);
+        }
         filterBar.Controls.Add(searchRow);
         filterBar.Controls.Add(_categoryBar);
 
@@ -198,37 +200,27 @@ public class PosControl : UserControl
         var user = _appSession.CurrentUser;
         if (user is null || IsDisposed) return;
 
-        var activeSession = await _shiftService.GetActiveSessionAsync(user.Id);
-        if (IsDisposed) return;
+        var loadVersion = ++_loadVersion;
 
-        _appSession.SetActiveSession(activeSession);
-        _onShiftChanged();
-
-        if (activeSession is null && promptStartShift)
-        {
-            var anyOpen = await _shiftService.GetAnyActiveSessionAsync();
-            if (IsDisposed) return;
-
-            using var dlg = new StartShiftDialog(_shiftService, user.Id, anyOpen);
-            if (dlg.ShowDialog(FindForm()) == DialogResult.OK && dlg.StartedSession is not null)
-            {
-                _appSession.SetActiveSession(dlg.StartedSession);
-                _onShiftChanged();
-            }
-        }
+        if (promptStartShift)
+            await FindOrStartShiftAsync(user.Id, _appSession.ProfileVersion);
+        if (IsDisposed || loadVersion != _loadVersion) return;
 
         var catTask = _menuService.GetCategoriesAsync();
         var prodTask = _menuService.GetProductsAsync(includeUnavailable: false);
         await Task.WhenAll(catTask, prodTask);
-        if (IsDisposed) return;
+        if (IsDisposed || loadVersion != _loadVersion) return;
 
-        _categories = (await catTask).ToList();
-        _products = (await prodTask).ToList();
+        var categories = (await catTask).ToList();
+        var products = (await prodTask).ToList();
 
         await ImageHelper.PreloadProductImagesAsync(
-            _products.Select(p => (p.ImagePath, p.Name)),
+            products.Select(p => (p.ImagePath, p.Name)),
             160);
-        if (IsDisposed) return;
+        if (IsDisposed || loadVersion != _loadVersion) return;
+
+        _categories = categories;
+        _products = products;
 
         RenderCategories();
         RenderProducts();
@@ -800,21 +792,83 @@ public class PosControl : UserControl
     private async Task CheckoutAsync()
     {
         var user = _appSession.CurrentUser;
-        if (user is null || _cart.Count == 0) return;
+        if (user is null || _cart.Count == 0 || !Enabled) return;
 
-        if (_appSession.ActiveSession is null)
+        Enabled = false;
+        try
         {
-            var anyOpen = await _shiftService.GetAnyActiveSessionAsync();
-            if (IsDisposed) return;
+            var profileVersion = _appSession.ProfileVersion;
+            var shift = await FindOrStartShiftAsync(user.Id, profileVersion);
+            if (shift is null || IsDisposed || profileVersion != _appSession.ProfileVersion) return;
 
-            using var shiftDlg = new StartShiftDialog(_shiftService, user.Id, anyOpen);
-            if (shiftDlg.ShowDialog(FindForm()) != DialogResult.OK || shiftDlg.StartedSession is null)
-                return;
+            await ConfirmCheckoutAsync(user.Id, shift.Id);
+        }
+        catch (Exception ex)
+        {
+            if (!IsDisposed)
+            {
+                GetActiveCustomerDisplay()?.ShowWelcome();
+                MessageBox.Show(ex.Message, "Lỗi thanh toán", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+        finally
+        {
+            if (!IsDisposed) Enabled = true;
+        }
+    }
 
-            _appSession.SetActiveSession(shiftDlg.StartedSession);
-            _onShiftChanged();
+    private async Task<WorkSessionDto?> FindOrStartShiftAsync(int userId, long profileVersion)
+    {
+        var active = await _shiftService.GetActiveSessionAsync(userId);
+        if (IsDisposed || profileVersion != _appSession.ProfileVersion) return null;
+        if (active is not null)
+        {
+            if (_appSession.ActiveSession?.Id != active.Id)
+                _onShiftChanged();
+            return active;
         }
 
+        var anyOpen = await _shiftService.GetAnyActiveSessionAsync();
+        if (IsDisposed || profileVersion != _appSession.ProfileVersion) return null;
+
+        if (anyOpen is not null)
+        {
+            active = await _shiftService.GetActiveSessionAsync(userId);
+            if (IsDisposed || profileVersion != _appSession.ProfileVersion) return null;
+            if (active is not null)
+            {
+                if (_appSession.ActiveSession?.Id != active.Id)
+                    _onShiftChanged();
+                return active;
+            }
+        }
+
+        if (_isPromptingShift)
+            return null;
+
+        _isPromptingShift = true;
+        try
+        {
+            using var shiftDlg = new StartShiftDialog(_shiftService, userId, anyOpen);
+            if (shiftDlg.ShowDialog(FindForm()) != DialogResult.OK)
+            {
+                if (!IsDisposed && _appSession.ActiveSession is not null)
+                    _onShiftChanged();
+                return null;
+            }
+
+            if (!IsDisposed && _appSession.ActiveSession?.Id != shiftDlg.StartedSession?.Id)
+                _onShiftChanged();
+            return shiftDlg.StartedSession;
+        }
+        finally
+        {
+            _isPromptingShift = false;
+        }
+    }
+
+    private async Task ConfirmCheckoutAsync(int userId, int sessionId)
+    {
         var (_, _, finalAmount) = CalculateTotals();
         using var payDlg = new PaymentDialog(finalAmount, _settings, method =>
         {
@@ -836,42 +890,38 @@ public class PosControl : UserControl
             return;
         }
 
-        _btnCheckout.Enabled = false;
         var req = new CheckoutRequest(
-            user.Id,
+            userId,
             payDlg.SelectedMethod,
             _appliedVoucherCode,
             _appliedVoucherCode == "ADMINVIP" ? _appliedDiscountPercent : null,
-            _cart.Select(c => new CartItemRequest(c.Product.Id, c.Quantity, c.Note)).ToList());
+            _cart.Select(c => new CartItemRequest(c.Product.Id, c.Quantity, c.Note)).ToList(),
+            sessionId);
 
         var res = await _orderService.CheckoutAsync(req);
         if (IsDisposed) return;
 
         if (!res.Success || res.Data is null)
         {
+            GetActiveCustomerDisplay()?.ShowWelcome();
             MessageBox.Show(res.Message, "Thanh toán thất bại", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            _btnCheckout.Enabled = _cart.Count > 0;
+            _onShiftChanged();
             return;
         }
 
-        var activeCust = GetActiveCustomerDisplay();
-        if (activeCust is { IsDisposed: false })
-            activeCust.ShowPaymentSuccess();
-
-        using var receipt = new ReceiptDialog(res.Data, _settings);
-        receipt.ShowDialog(FindForm());
-
-        ClearCart();
-
-        _products = (await _menuService.GetProductsAsync(includeUnavailable: false)).ToList();
-        if (IsDisposed) return;
-
-        await ImageHelper.PreloadProductImagesAsync(
-            _products.Select(p => (p.ImagePath, p.Name)),
-            160);
-        if (IsDisposed) return;
-
-        RenderProducts();
+        try
+        {
+            ClearCart();
+            GetActiveCustomerDisplay()?.ShowPaymentSuccess();
+            using var receipt = new ReceiptDialog(res.Data, _settings);
+            receipt.ShowDialog(FindForm());
+            await LoadAsync(promptStartShift: false);
+        }
+        catch (Exception ex)
+        {
+            if (!IsDisposed)
+                MessageBox.Show($"Đơn {res.Data.OrderCode} đã lưu. {ex.Message}", "Lỗi hiển thị thanh toán", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
     }
 
     private CustomerDisplayForm? GetActiveCustomerDisplay()
@@ -885,13 +935,6 @@ public class PosControl : UserControl
 
     private void ToggleCustomerDisplay()
     {
-        if (_onToggleCustomerDisplay is not null)
-        {
-            _onToggleCustomerDisplay();
-            SyncCustomerDisplay();
-            return;
-        }
-
         if (_localCustomerDisplay is { IsDisposed: false })
         {
             _localCustomerDisplay.Focus();

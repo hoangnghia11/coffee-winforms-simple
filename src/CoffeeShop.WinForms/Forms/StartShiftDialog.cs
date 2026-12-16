@@ -9,6 +9,7 @@ public class StartShiftDialog : Form
 {
     private readonly IShiftService _shiftService;
     private readonly int _userId;
+    private readonly int? _expectedOpenSessionId;
     private readonly NumericUpDown _numStartCash = new();
     private readonly Button _btnConfirm;
 
@@ -18,6 +19,7 @@ public class StartShiftDialog : Form
     {
         _shiftService = shiftService;
         _userId = userId;
+        _expectedOpenSessionId = activeOtherSession?.Id;
 
         Text = "Bắt đầu ca làm việc";
         StartPosition = FormStartPosition.CenterParent;
@@ -74,7 +76,7 @@ public class StartShiftDialog : Form
             Close();
         };
 
-        _btnConfirm = CoffeeTheme.CreateSuccessButton("Xác nhận & Mở bán", 140, 38);
+        _btnConfirm = CoffeeTheme.CreatePrimaryButton("Xác nhận mở ca", 140, 38);
         _btnConfirm.Location = new Point(288, y + 86);
         _btnConfirm.Click += async (_, _) => await ConfirmAsync();
 
@@ -90,17 +92,29 @@ public class StartShiftDialog : Form
     private async Task ConfirmAsync()
     {
         _btnConfirm.Enabled = false;
-        var res = await _shiftService.StartShiftAsync(_userId, _numStartCash.Value);
-        if (!res.Success || res.Data is null)
+        try
         {
-            MessageBox.Show(res.Message, "Không thể mở ca", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            _btnConfirm.Enabled = true;
-            return;
-        }
+            var res = await _shiftService.StartShiftAsync(_userId, _numStartCash.Value, _expectedOpenSessionId);
+            if (IsDisposed) return;
+            if (!res.Success || res.Data is null)
+            {
+                MessageBox.Show(res.Message, "Không thể mở ca", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
-        StartedSession = res.Data;
-        MessageBox.Show(res.Message, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        DialogResult = DialogResult.OK;
-        Close();
+            StartedSession = res.Data;
+            MessageBox.Show(res.Message, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            DialogResult = DialogResult.OK;
+            Close();
+        }
+        catch (Exception ex)
+        {
+            if (!IsDisposed)
+                MessageBox.Show(ex.Message, "Lỗi mở ca", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        finally
+        {
+            if (!IsDisposed) _btnConfirm.Enabled = true;
+        }
     }
 }

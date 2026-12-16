@@ -8,6 +8,7 @@ public static class DbSeeder
 {
     public static async Task SeedAsync(CoffeeDbContext db)
     {
+        await using var tx = await db.BeginWriteTransactionAsync();
         if (await db.Users.AnyAsync())
             return;
 
@@ -147,5 +148,6 @@ public static class DbSeeder
         }
 
         await db.SaveChangesAsync();
+        await tx.CommitAsync();
     }
 }

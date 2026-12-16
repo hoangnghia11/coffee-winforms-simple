@@ -70,7 +70,8 @@ public static partial class CoffeeTheme
             FlatStyle = FlatStyle.Flat,
             Cursor = Cursors.Hand,
             Size = new Size(width, height),
-            UseVisualStyleBackColor = false
+            UseVisualStyleBackColor = false,
+            UseMnemonic = false
         };
         btn.FlatAppearance.BorderSize = 0;
         return btn;
@@ -91,15 +92,16 @@ public static partial class CoffeeTheme
         grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
         grid.MultiSelect = false;
         grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+        grid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
         grid.ColumnHeadersHeight = 38;
-        grid.RowTemplate.Height = 34;
+        grid.RowTemplate.Height = 36;
 
         grid.ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle
         {
-            BackColor = Espresso,
-            ForeColor = Color.White,
-            SelectionBackColor = Espresso,
-            SelectionForeColor = Color.White,
+            BackColor = Cream,
+            ForeColor = TextPrimary,
+            SelectionBackColor = Cream,
+            SelectionForeColor = TextPrimary,
             Font = BodyBoldFont,
             Padding = new Padding(8, 0, 8, 0)
         };
@@ -116,7 +118,7 @@ public static partial class CoffeeTheme
 
         grid.AlternatingRowsDefaultCellStyle = new DataGridViewCellStyle
         {
-            BackColor = ColorTranslator.FromHtml("#FAF7F4"),
+            BackColor = Surface,
             ForeColor = TextPrimary,
             Font = BodyFont,
             SelectionBackColor = ColorTranslator.FromHtml("#EFEBE9"),
@@ -125,53 +127,62 @@ public static partial class CoffeeTheme
         };
     }
 
-    public static Panel CreateCardPanel(Padding? padding = null) => new()
+    public static void ApplySubtleBorder(Control control)
     {
-        BackColor = Surface,
-        Padding = padding ?? new Padding(14),
-        BorderStyle = BorderStyle.FixedSingle
-    };
+        control.Paint += (_, e) =>
+        {
+            using var pen = new Pen(Border, 1);
+            e.Graphics.DrawRectangle(pen, 0, 0, control.Width - 1, control.Height - 1);
+        };
+        control.Resize += (_, _) => control.Invalidate();
+    }
+
+    public static Panel CreateCardPanel(Padding? padding = null)
+    {
+        var panel = new Panel
+        {
+            BackColor = Surface,
+            Padding = padding ?? new Padding(14),
+            BorderStyle = BorderStyle.None
+        };
+        ApplySubtleBorder(panel);
+        return panel;
+    }
 
     public static Panel CreateKpiCard(string title, string initialValue, Color accentColor, out Label valueLabel)
     {
         var card = new Panel
         {
             BackColor = Surface,
-            BorderStyle = BorderStyle.FixedSingle,
+            BorderStyle = BorderStyle.None,
             Margin = new Padding(6),
-            Padding = new Padding(14, 12, 14, 12),
+            Padding = new Padding(16, 12, 16, 12),
             Dock = DockStyle.Fill
         };
-
-        var bar = new Panel
-        {
-            BackColor = accentColor,
-            Dock = DockStyle.Top,
-            Height = 4
-        };
+        ApplySubtleBorder(card);
 
         var lblTitle = new Label
         {
-            Text = title.ToUpperInvariant(),
-            Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+            Text = title,
+            Font = SmallFont,
             ForeColor = TextMuted,
             Dock = DockStyle.Top,
-            Height = 22,
-            Padding = new Padding(0, 6, 0, 0)
+            Height = 20,
+            UseMnemonic = false
         };
 
         valueLabel = new Label
         {
             Text = initialValue,
-            Font = new Font("Segoe UI", 16F, FontStyle.Bold),
+            Font = TitleFont,
             ForeColor = accentColor,
             Dock = DockStyle.Fill,
-            TextAlign = ContentAlignment.MiddleLeft
+            TextAlign = ContentAlignment.MiddleLeft,
+            UseMnemonic = false
         };
 
         card.Controls.Add(valueLabel);
         card.Controls.Add(lblTitle);
-        card.Controls.Add(bar);
         return card;
     }
 

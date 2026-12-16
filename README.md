@@ -59,3 +59,9 @@ dotnet run --project src/CoffeeShop.WinForms/CoffeeShop.WinForms.csproj
 ```powershell
 dotnet test CoffeeShop.sln -c Release --verbosity normal
 ```
+
+### 5. Dùng nhiều tài khoản và nhiều két
+
+Thu ngân và thủ kho có thể chọn **Thêm tài khoản…** trong dropdown trên thanh đầu trang rồi đăng nhập bằng tài khoản cùng vai trò. Chọn tên trong dropdown để đổi người thực hiện. Màn hình, bộ lọc và giỏ hàng đang dùng được giữ lại. **Đăng xuất** sẽ thoát tài khoản đang chọn. Admin đăng nhập riêng.
+
+Các máy dùng cùng SQL Server. Trong `appsettings.json`, giữ `AppSettings.RegisterId` là `MAIN` trên máy quản lý két hiện có. Gán mã khác cho mỗi két bổ sung, ví dụ `POS-02`. Dữ liệu ca và rút tiền từ bản cũ được gắn với `MAIN` khi nâng cấp. Các tài khoản trên cùng máy dùng chung ca của két đó. Báo cáo và CSV dòng tiền hiển thị mã két để đối soát bàn giao.

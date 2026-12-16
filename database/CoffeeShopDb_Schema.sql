@@ -8,6 +8,9 @@ END
 GO
 USE [CoffeeShopDb];
 GO
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
 
 CREATE TABLE [Categories] (
     [Id] int NOT NULL IDENTITY,
@@ -107,6 +110,8 @@ GO
 CREATE TABLE [WorkSessions] (
     [Id] int NOT NULL IDENTITY,
     [UserId] int NOT NULL,
+    [RegisterId] nvarchar(32) NOT NULL DEFAULT N'MAIN',
+    [ClosedByUserId] int NULL,
     [StartTime] datetime2 NOT NULL,
     [EndTime] datetime2 NULL,
     [StartCash] decimal(18,2) NOT NULL,
@@ -119,8 +124,29 @@ CREATE TABLE [WorkSessions] (
     [Note] nvarchar(500) NULL,
     [Status] int NOT NULL,
     CONSTRAINT [PK_WorkSessions] PRIMARY KEY ([Id]),
-    CONSTRAINT [FK_WorkSessions_Users_UserId] FOREIGN KEY ([UserId]) REFERENCES [Users] ([Id]) ON DELETE NO ACTION
+    CONSTRAINT [FK_WorkSessions_Users_UserId] FOREIGN KEY ([UserId]) REFERENCES [Users] ([Id]) ON DELETE NO ACTION,
+    CONSTRAINT [FK_WorkSessions_Users_ClosedByUserId] FOREIGN KEY ([ClosedByUserId]) REFERENCES [Users] ([Id]) ON DELETE NO ACTION
 );
+GO
+
+CREATE TABLE [CashTransactions] (
+    [Id] int NOT NULL IDENTITY,
+    [WorkSessionId] int NULL,
+    [UserId] int NOT NULL,
+    [RegisterId] nvarchar(32) NOT NULL DEFAULT N'MAIN',
+    [Type] int NOT NULL,
+    [Amount] decimal(18,2) NOT NULL,
+    [Reason] nvarchar(500) NOT NULL,
+    [CreatedAt] datetime2 NOT NULL,
+    CONSTRAINT [PK_CashTransactions] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_CashTransactions_Users_UserId] FOREIGN KEY ([UserId]) REFERENCES [Users] ([Id]) ON DELETE NO ACTION,
+    CONSTRAINT [FK_CashTransactions_WorkSessions_WorkSessionId] FOREIGN KEY ([WorkSessionId]) REFERENCES [WorkSessions] ([Id]) ON DELETE NO ACTION
+);
+GO
+
+CREATE INDEX [IX_CashTransactions_CreatedAt] ON [CashTransactions] ([CreatedAt]);
+CREATE INDEX [IX_CashTransactions_UserId] ON [CashTransactions] ([UserId]);
+CREATE INDEX [IX_CashTransactions_WorkSessionId] ON [CashTransactions] ([WorkSessionId]);
 GO
 
 
@@ -241,6 +267,8 @@ GO
 
 
 CREATE INDEX [IX_WorkSessions_UserId] ON [WorkSessions] ([UserId]);
+CREATE INDEX [IX_WorkSessions_ClosedByUserId] ON [WorkSessions] ([ClosedByUserId]);
+CREATE UNIQUE INDEX [IX_WorkSessions_RegisterId] ON [WorkSessions] ([RegisterId]) WHERE [Status] = 1;
 GO
 
 

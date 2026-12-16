@@ -7,9 +7,9 @@ public interface IShiftService
 {
     Task<WorkSessionDto?> GetActiveSessionAsync(int userId);
     Task<WorkSessionDto?> GetAnyActiveSessionAsync();
-    Task<ServiceResult<WorkSessionDto>> StartShiftAsync(int userId, decimal startCash);
+    Task<ServiceResult<WorkSessionDto>> StartShiftAsync(int userId, decimal startCash, int? expectedOpenSessionId = null);
     Task<ServiceResult<EndShiftSummaryDto>> GetCurrentShiftPreviewAsync(int userId);
-    Task<ServiceResult<WorkSessionDto>> EndShiftAsync(int userId, decimal endCash, string? note);
+    Task<ServiceResult<WorkSessionDto>> EndShiftAsync(int userId, decimal endCash, string? note, int? expectedSessionId = null);
     Task<IReadOnlyList<CashFlowRowDto>> GetCashFlowAsync(DateOnly startDate, DateOnly endDate, bool diffOnly = false);
     Task<ServiceResult<CashTransactionDto>> WithdrawCashAsync(int adminUserId, AdminWithdrawCashRequest request);
     Task<IReadOnlyList<CashTransactionDto>> GetCashTransactionsAsync(DateOnly startDate, DateOnly endDate);

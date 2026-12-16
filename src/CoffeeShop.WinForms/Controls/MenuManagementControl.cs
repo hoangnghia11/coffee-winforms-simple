@@ -49,17 +49,17 @@ public class MenuManagementControl : UserControl
             await RefreshProductsAsync();
         };
 
-        var btnAdd = CoffeeTheme.CreateSuccessButton("+ Thêm món mới", 140, 32);
+        var btnAdd = CoffeeTheme.CreatePrimaryButton("+ Thêm món", 125, 32);
         btnAdd.Click += async (_, _) => await OpenEditorAsync(null);
 
-        var btnEdit = CoffeeTheme.CreatePrimaryButton("Sửa món & Công thức", 165, 32);
+        var btnEdit = CoffeeTheme.CreateSecondaryButton("Sửa món", 100, 32);
         btnEdit.Click += async (_, _) =>
         {
             var p = GetSelectedProduct();
             if (p is not null) await OpenEditorAsync(p);
         };
 
-        var btnDelete = CoffeeTheme.CreateDangerButton("Xóa món", 100, 32);
+        var btnDelete = CoffeeTheme.CreateDangerButton("Xóa món", 96, 32);
         btnDelete.Click += async (_, _) => await DeleteSelectedAsync();
 
         flow.Controls.AddRange(new Control[] { _cboCategory, _txtSearch, btnAdd, btnEdit, btnDelete });

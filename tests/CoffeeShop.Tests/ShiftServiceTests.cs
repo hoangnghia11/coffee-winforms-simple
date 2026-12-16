@@ -1,5 +1,7 @@
+using CoffeeShop.Application.Common;
 using CoffeeShop.Application.DTOs;
 using CoffeeShop.Domain.Enums;
+using CoffeeShop.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace CoffeeShop.Tests;
@@ -144,7 +146,7 @@ public class ShiftServiceTests
             staffId, PaymentMethod.Cash, null, null, [new CartItemRequest(blackCoffee.Id, 1)]));
 
         // Shift 3: Admin opens shift with 320k -> staff's shift force-closed (expected=325k, end=320k, variance=-5k)
-        var adminStart = await shiftSvc.StartShiftAsync(adminId, 320000m);
+        var adminStart = await shiftSvc.StartShiftAsync(adminId, 320000m, (await shiftSvc.GetAnyActiveSessionAsync())!.Id);
         Assert.True(adminStart.Success);
         Assert.Null(await shiftSvc.GetActiveSessionAsync(staffId));
 
@@ -242,5 +244,183 @@ public class ShiftServiceTests
         Assert.Equal(2, logs.Count);
         Assert.Equal("Nộp két tổng", logs[0].Reason);
         Assert.Equal("Mua đá viên", logs[1].Reason);
+    }
+
+    [Fact]
+    public async Task StartEndAndWithdraw_RejectWarehouseStaffAndStaleExpectedSessionIds()
+    {
+        await using var fx = new TestDbFixture();
+        await fx.InitializeAndSeedAsync();
+        var shiftSvc = fx.CreateShiftService();
+
+        int adminId, staffId, warehouseId;
+        await using (var db = await fx.DbFactory.CreateDbContextAsync())
+        {
+            adminId = (await db.Users.SingleAsync(u => u.Username == "admin")).Id;
+            staffId = (await db.Users.SingleAsync(u => u.Username == "staff")).Id;
+            warehouseId = (await db.Users.SingleAsync(u => u.Username == "thukho")).Id;
+        }
+
+        // WarehouseStaff cannot start a shift
+        Assert.False((await shiftSvc.StartShiftAsync(warehouseId, 100000m)).Success);
+
+        // Stale expectedOpenSessionId rejected when no shift is open
+        Assert.False((await shiftSvc.StartShiftAsync(staffId, 100000m, expectedOpenSessionId: 999)).Success);
+
+        var openRes = await shiftSvc.StartShiftAsync(staffId, 100000m);
+        Assert.True(openRes.Success);
+        var sessionId = openRes.Data!.Id;
+
+        // Stale/mismatched expected session IDs rejected across StartShift, EndShift, and WithdrawCash
+        Assert.False((await shiftSvc.StartShiftAsync(adminId, 100000m, expectedOpenSessionId: null)).Success);
+        Assert.False((await shiftSvc.StartShiftAsync(adminId, 100000m, expectedOpenSessionId: sessionId + 999)).Success);
+        Assert.False((await shiftSvc.EndShiftAsync(staffId, 100000m, null, expectedSessionId: sessionId + 999)).Success);
+        Assert.False((await shiftSvc.WithdrawCashAsync(adminId, new AdminWithdrawCashRequest(10000m, "Stale", sessionId + 999))).Success);
+        Assert.False((await shiftSvc.WithdrawCashAsync(adminId, new AdminWithdrawCashRequest(10000m, "Wrong zero", 0))).Success);
+
+        // Matching expectedSessionId closes shift cleanly; stale open session id then fails withdrawal
+        Assert.True((await shiftSvc.EndShiftAsync(staffId, 100000m, null, expectedSessionId: sessionId)).Success);
+        Assert.False((await shiftSvc.WithdrawCashAsync(adminId, new AdminWithdrawCashRequest(10000m, "Closed session", sessionId))).Success);
+        Assert.True((await shiftSvc.WithdrawCashAsync(adminId, new AdminWithdrawCashRequest(10000m, "Between shifts", 0))).Success);
+    }
+
+    [Fact]
+    public async Task MultiRegister_KeepsActiveShiftsSalesAndCashFlowsIsolated()
+    {
+        await using var fx = new TestDbFixture();
+        await fx.InitializeAndSeedAsync();
+
+        var reg1Settings = new AppSettings { RegisterId = "REG-1" };
+        var reg2Settings = new AppSettings { RegisterId = "REG-2" };
+        var shift1 = new ShiftService(fx.DbFactory, reg1Settings);
+        var shift2 = new ShiftService(fx.DbFactory, reg2Settings);
+        var order1 = new OrderService(fx.DbFactory, reg1Settings);
+        var order2 = new OrderService(fx.DbFactory, reg2Settings);
+        var menuSvc = fx.CreateMenuService();
+
+        int adminId, staffId;
+        await using (var db = await fx.DbFactory.CreateDbContextAsync())
+        {
+            adminId = (await db.Users.SingleAsync(u => u.Username == "admin")).Id;
+            staffId = (await db.Users.SingleAsync(u => u.Username == "staff")).Id;
+        }
+
+        var products = await menuSvc.GetProductsAsync();
+        var blackCoffee = products.Single(p => p.Name == "Cà phê Đen"); // 25,000
+        var latte = products.Single(p => p.Name == "Latte Đá"); // 45,000
+
+        var s1 = await shift1.StartShiftAsync(staffId, 100000m);
+        var s2 = await shift2.StartShiftAsync(adminId, 250000m);
+        Assert.True(s1.Success && s2.Success);
+        Assert.Equal("REG-1", s1.Data!.RegisterId);
+        Assert.Equal("REG-2", s2.Data!.RegisterId);
+        Assert.Equal(s1.Data.Id, (await shift1.GetAnyActiveSessionAsync())!.Id);
+        Assert.Equal(s2.Data.Id, (await shift2.GetAnyActiveSessionAsync())!.Id);
+
+        Assert.True((await order1.CheckoutAsync(new CheckoutRequest(staffId, PaymentMethod.Cash, null, null, [new CartItemRequest(blackCoffee.Id, 1)], s1.Data.Id))).Success);
+        Assert.True((await order2.CheckoutAsync(new CheckoutRequest(adminId, PaymentMethod.Cash, null, null, [new CartItemRequest(latte.Id, 1)], s2.Data.Id))).Success);
+
+        // Withdraw on REG-1 only
+        var w1 = await shift1.WithdrawCashAsync(adminId, new AdminWithdrawCashRequest(10000m, "Rút két 1", s1.Data.Id));
+        Assert.True(w1.Success);
+        Assert.Equal("REG-1", w1.Data!.RegisterId);
+
+        var prev1 = await shift1.GetCurrentShiftPreviewAsync(staffId);
+        var prev2 = await shift2.GetCurrentShiftPreviewAsync(adminId);
+        Assert.Equal(115000m, prev1.Data!.ExpectedCash); // 100k + 25k - 10k
+        Assert.Equal(295000m, prev2.Data!.ExpectedCash); // 250k + 45k
+
+        // Closing REG-1 does not affect REG-2; subsequent between-shift withdrawal stays isolated to REG-1
+        Assert.True((await shift1.EndShiftAsync(staffId, 115000m, null, s1.Data.Id)).Success);
+        Assert.NotNull(await shift2.GetAnyActiveSessionAsync());
+        await Task.Delay(25);
+        Assert.True((await shift1.WithdrawCashAsync(adminId, new AdminWithdrawCashRequest(15000m, "Rút giao ca 1", 0))).Success);
+        await Task.Delay(25);
+        var s1Next = await shift1.StartShiftAsync(staffId, 100000m);
+        Assert.True(s1Next.Success);
+
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var flow = await shift1.GetCashFlowAsync(today, today);
+        Assert.Equal(0m, flow.Single(r => r.SessionId == s1Next.Data!.Id).HandoverDiff);
+        Assert.Null(flow.Single(r => r.SessionId == s2.Data.Id).PreviousEndCash);
+        Assert.Equal(295000m, flow.Single(r => r.SessionId == s2.Data.Id).ExpectedCash);
+        Assert.All(await shift1.GetCashTransactionsAsync(today, today), tx => Assert.Equal("REG-1", tx.RegisterId));
+    }
+
+    [Fact]
+    public async Task SharedStaffShift_IsVisibleToAnotherStaff_AndRecordsClosedByUserId()
+    {
+        await using var fx = new TestDbFixture();
+        await fx.InitializeAndSeedAsync();
+        var shiftSvc = fx.CreateShiftService();
+        var userSvc = fx.CreateUserScheduleService();
+
+        int staff1Id;
+        await using (var db = await fx.DbFactory.CreateDbContextAsync())
+            staff1Id = (await db.Users.SingleAsync(u => u.Username == "staff")).Id;
+
+        var staff2Res = await userSvc.SaveUserAsync(new SaveUserRequest(null, "Thu ngân 2", "staff2", "123456", UserRole.Staff, true));
+        Assert.True(staff2Res.Success);
+        var staff2Id = staff2Res.Data!.Id;
+
+        var started = await shiftSvc.StartShiftAsync(staff1Id, 200000m);
+        Assert.True(started.Success);
+
+        var visibleToStaff2 = await shiftSvc.GetActiveSessionAsync(staff2Id);
+        Assert.NotNull(visibleToStaff2);
+        Assert.Equal(started.Data!.Id, visibleToStaff2!.Id);
+
+        var previewForStaff2 = await shiftSvc.GetCurrentShiftPreviewAsync(staff2Id);
+        Assert.True(previewForStaff2.Success);
+        Assert.Equal(started.Data.Id, previewForStaff2.Data!.SessionId);
+
+        var closed = await shiftSvc.EndShiftAsync(staff2Id, 200000m, "Nhân viên 2 chốt ca", started.Data.Id);
+        Assert.True(closed.Success);
+        Assert.Equal(staff1Id, closed.Data!.UserId);
+        Assert.Equal(staff2Id, closed.Data.ClosedByUserId);
+    }
+
+    [Fact]
+    public async Task GetCurrentShiftPreview_RejectsDeactivatedOpener_AndAllowsActiveAdmin()
+    {
+        await using var fx = new TestDbFixture();
+        await fx.InitializeAndSeedAsync();
+        var shiftSvc = fx.CreateShiftService();
+
+        int adminId, staffId;
+        await using (var db = await fx.DbFactory.CreateDbContextAsync())
+        {
+            adminId = (await db.Users.SingleAsync(u => u.Username == "admin")).Id;
+            staffId = (await db.Users.SingleAsync(u => u.Username == "staff")).Id;
+        }
+
+        var started = await shiftSvc.StartShiftAsync(staffId, 150000m);
+        Assert.True(started.Success);
+
+        // Active Admin can preview Staff's open shift
+        var adminPreview = await shiftSvc.GetCurrentShiftPreviewAsync(adminId);
+        Assert.True(adminPreview.Success);
+        Assert.Equal(started.Data!.Id, adminPreview.Data!.SessionId);
+
+        // Deactivate the shift opener -> opener's preview is rejected while Admin preview still succeeds
+        await using (var db = await fx.DbFactory.CreateDbContextAsync())
+        {
+            var staff = await db.Users.SingleAsync(u => u.Id == staffId);
+            staff.IsActive = false;
+            await db.SaveChangesAsync();
+        }
+
+        Assert.False((await shiftSvc.GetCurrentShiftPreviewAsync(staffId)).Success);
+        Assert.True((await shiftSvc.GetCurrentShiftPreviewAsync(adminId)).Success);
+    }
+
+    [Fact]
+    public void AppSettings_RegisterId_RejectsNullAndLeadingHyphen()
+    {
+        Assert.Throws<ArgumentException>(() => new AppSettings { RegisterId = null! });
+        Assert.Throws<ArgumentException>(() => new AppSettings { RegisterId = "-REG1" });
+
+        var normalized = new AppSettings { RegisterId = " reg-1 " };
+        Assert.Equal("REG-1", normalized.RegisterId);
     }
 }

@@ -1,6 +1,7 @@
 using CoffeeShop.Application.Common;
 using CoffeeShop.Application.DTOs;
 using CoffeeShop.Application.Interfaces;
+using CoffeeShop.Domain.Entities;
 using CoffeeShop.Domain.Enums;
 using CoffeeShop.WinForms.Helpers;
 using CoffeeShop.WinForms.Theme;
@@ -13,6 +14,7 @@ public class ReportsControl : UserControl
     private readonly IShiftService _shiftService;
     private readonly ICsvExportService _csvExportService;
     private readonly AppSession? _appSession;
+    private readonly string _registerId;
     private readonly DataGridView _withdrawalGrid = new();
 
     private readonly DateTimePicker _dtRepStart = new();
@@ -31,25 +33,29 @@ public class ReportsControl : UserControl
 
     private FinancialReportDto? _lastReport;
     private List<CashFlowRowDto> _lastCashFlow = new();
+    private int _financialLoadVersion;
+    private int _cashFlowLoadVersion;
 
     public ReportsControl(
         IReportService reportService,
         IShiftService shiftService,
         ICsvExportService csvExportService,
-        AppSession? appSession = null)
+        AppSession? appSession = null,
+        AppSettings? settings = null)
     {
         _reportService = reportService;
         _shiftService = shiftService;
         _csvExportService = csvExportService;
         _appSession = appSession;
+        _registerId = settings?.RegisterId ?? WorkSession.DefaultRegisterId;
 
         Dock = DockStyle.Fill;
         BackColor = CoffeeTheme.Cream;
         Padding = new Padding(16);
 
         var tabs = new TabControl { Dock = DockStyle.Fill, Font = CoffeeTheme.BodyBoldFont };
-        var tabFinancial = new TabPage("Doanh thu & Lợi nhuận") { BackColor = CoffeeTheme.Cream, Padding = new Padding(8) };
-        var tabCashFlow = new TabPage("Đối soát Dòng tiền / Ca làm việc") { BackColor = CoffeeTheme.Cream, Padding = new Padding(8) };
+        var tabFinancial = new TabPage("Doanh thu") { BackColor = CoffeeTheme.Cream, Padding = new Padding(8) };
+        var tabCashFlow = new TabPage("Đối soát ca") { BackColor = CoffeeTheme.Cream, Padding = new Padding(8) };
 
         BuildFinancialTab(tabFinancial, out _lblRev, out _lblCogs, out _lblProfit, out _lblMargin);
         BuildCashFlowTab(tabCashFlow);
@@ -102,10 +108,10 @@ public class ReportsControl : UserControl
         for (int i = 0; i < 4; i++)
             kpis.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
 
-        kpis.Controls.Add(CoffeeTheme.CreateKpiCard("Tổng doanh thu", "0 đ", CoffeeTheme.AccentBlue, out lblRev), 0, 0);
-        kpis.Controls.Add(CoffeeTheme.CreateKpiCard("Tổng giá vốn (COGS)", "0 đ", CoffeeTheme.WarningOrange, out lblCogs), 1, 0);
+        kpis.Controls.Add(CoffeeTheme.CreateKpiCard("Tổng doanh thu", "0 đ", CoffeeTheme.TextPrimary, out lblRev), 0, 0);
+        kpis.Controls.Add(CoffeeTheme.CreateKpiCard("Tổng giá vốn", "0 đ", CoffeeTheme.TextPrimary, out lblCogs), 1, 0);
         kpis.Controls.Add(CoffeeTheme.CreateKpiCard("Lợi nhuận gộp", "0 đ", CoffeeTheme.AccentGreen, out lblProfit), 2, 0);
-        kpis.Controls.Add(CoffeeTheme.CreateKpiCard("Biên lợi nhuận", "0 %", CoffeeTheme.Mocha, out lblMargin), 3, 0);
+        kpis.Controls.Add(CoffeeTheme.CreateKpiCard("Biên lợi nhuận", "0 %", CoffeeTheme.TextPrimary, out lblMargin), 3, 0);
 
         var split = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
         split.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 62));
@@ -191,7 +197,23 @@ public class ReportsControl : UserControl
         if (_appSession?.IsAdmin == true)
         {
             var btnWithdraw = CoffeeTheme.CreateDangerButton("Admin rút tiền két", 165, 34);
-            btnWithdraw.Click += async (_, _) => await WithdrawCashAsync();
+            btnWithdraw.Click += async (_, _) =>
+            {
+                btnWithdraw.Enabled = false;
+                try
+                {
+                    await WithdrawCashAsync();
+                }
+                catch (Exception ex)
+                {
+                    if (!IsDisposed)
+                        MessageBox.Show(ex.Message, "Lỗi thao tác két", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+                finally
+                {
+                    if (!IsDisposed) btnWithdraw.Enabled = true;
+                }
+            };
             flow.Controls.Add(btnWithdraw);
         }
         bar.Controls.Add(flow);
@@ -203,7 +225,8 @@ public class ReportsControl : UserControl
         _cashFlowGrid.ReadOnly = true;
 
         _cashFlowGrid.Columns.Add("SessionId", "Ca #");
-        _cashFlowGrid.Columns.Add("Staff", "Nhân viên");
+        _cashFlowGrid.Columns.Add("Register", "Két");
+        _cashFlowGrid.Columns.Add("Staff", "Người mở");
         _cashFlowGrid.Columns.Add("Start", "Vào ca");
         _cashFlowGrid.Columns.Add("End", "Chốt ca");
         _cashFlowGrid.Columns.Add("StartCash", "Đầu ca");
@@ -234,6 +257,7 @@ public class ReportsControl : UserControl
         _withdrawalGrid.ReadOnly = true;
         _withdrawalGrid.Columns.Add("CreatedAt", "Thời gian");
         _withdrawalGrid.Columns.Add("Admin", "Người rút");
+        _withdrawalGrid.Columns.Add("Register", "Két");
         _withdrawalGrid.Columns.Add("SessionRef", "Ca #");
         _withdrawalGrid.Columns.Add("Amount", "Số tiền rút");
         _withdrawalGrid.Columns.Add("Reason", "Lý do rút tiền");
@@ -261,15 +285,21 @@ public class ReportsControl : UserControl
     public async Task LoadAsync()
     {
         await LoadFinancialAsync();
+        if (IsDisposed) return;
         await LoadCashFlowAsync();
     }
 
     private async Task LoadFinancialAsync()
     {
-        _lastReport = await _reportService.GetFinancialReportAsync(
+        if (IsDisposed) return;
+        var loadVersion = ++_financialLoadVersion;
+
+        var report = await _reportService.GetFinancialReportAsync(
             DateOnly.FromDateTime(_dtRepStart.Value),
             DateOnly.FromDateTime(_dtRepEnd.Value));
+        if (IsDisposed || loadVersion != _financialLoadVersion) return;
 
+        _lastReport = report;
         _lblRev.Text = FormatHelper.Currency(_lastReport.TotalRevenue);
         _lblCogs.Text = FormatHelper.Currency(_lastReport.TotalCogs);
         _lblProfit.Text = FormatHelper.Currency(_lastReport.GrossProfit);
@@ -300,19 +330,27 @@ public class ReportsControl : UserControl
 
     private async Task LoadCashFlowAsync()
     {
+        if (IsDisposed) return;
+        var loadVersion = ++_cashFlowLoadVersion;
         var startDate = DateOnly.FromDateTime(_dtCfStart.Value);
         var endDate = DateOnly.FromDateTime(_dtCfEnd.Value);
 
-        _lastCashFlow = (await _shiftService.GetCashFlowAsync(
+        var cashFlow = (await _shiftService.GetCashFlowAsync(
             startDate,
             endDate,
             _chkDiffOnly.Checked)).ToList();
+        if (IsDisposed || loadVersion != _cashFlowLoadVersion) return;
 
+        var withdrawals = await _shiftService.GetCashTransactionsAsync(startDate, endDate);
+        if (IsDisposed || loadVersion != _cashFlowLoadVersion) return;
+
+        _lastCashFlow = cashFlow;
         _cashFlowGrid.Rows.Clear();
         foreach (var r in _lastCashFlow)
         {
             var idx = _cashFlowGrid.Rows.Add(
                 r.SessionId,
+                r.RegisterId,
                 r.StaffName,
                 r.StartTime.ToString("dd/MM HH:mm"),
                 r.EndTime?.ToString("dd/MM HH:mm") ?? "Đang mở",
@@ -330,13 +368,13 @@ public class ReportsControl : UserControl
                 _cashFlowGrid.Rows[idx].DefaultCellStyle.ForeColor = CoffeeTheme.DangerRed;
         }
 
-        var withdrawals = await _shiftService.GetCashTransactionsAsync(startDate, endDate);
         _withdrawalGrid.Rows.Clear();
         foreach (var w in withdrawals)
         {
             _withdrawalGrid.Rows.Add(
                 w.CreatedAt.ToString("dd/MM/yyyy HH:mm"),
                 w.StaffName,
+                w.RegisterId,
                 w.WorkSessionId.HasValue ? $"Ca #{w.WorkSessionId}" : "Giữa ca",
                 FormatHelper.Currency(w.Amount),
                 w.Reason);
@@ -345,7 +383,8 @@ public class ReportsControl : UserControl
 
     private async Task WithdrawCashAsync()
     {
-        if (_appSession?.CurrentUser is null || !_appSession.IsAdmin)
+        var user = _appSession?.CurrentUser;
+        if (user?.Role != UserRole.Admin)
         {
             MessageBox.Show("Chỉ Admin mới có quyền rút tiền từ két.", "Không đủ quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
@@ -355,18 +394,30 @@ public class ReportsControl : UserControl
         decimal availableCash;
 
         var active = await _shiftService.GetAnyActiveSessionAsync();
+        if (IsDisposed) return;
+
         if (active is not null)
         {
-            var preview = await _shiftService.GetCurrentShiftPreviewAsync(active.UserId);
-            availableCash = preview.Data?.ExpectedCash ?? active.StartCash;
-            contextText = $"Đang rút trong Ca #{active.Id} ({active.StaffName})";
+            var preview = await _shiftService.GetCurrentShiftPreviewAsync(user.Id);
+            if (IsDisposed) return;
+
+            if (preview.Data?.SessionId != active.Id)
+            {
+                MessageBox.Show("Ca của két đã thay đổi. Vui lòng thử lại.", "Không thể rút tiền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            availableCash = preview.Data.ExpectedCash;
+            contextText = $"Đang rút trong ca #{active.Id} ({active.StaffName})";
         }
         else
         {
             var allRows = await _shiftService.GetCashFlowAsync(
                 new DateOnly(2000, 1, 1),
                 DateOnly.FromDateTime(DateTime.Today));
-            var lastClosed = allRows.FirstOrDefault(r => r.Status == WorkSessionStatus.Closed);
+            if (IsDisposed) return;
+
+            var lastClosed = allRows.FirstOrDefault(r => r.RegisterId == _registerId && r.Status == WorkSessionStatus.Closed);
             if (lastClosed is null)
             {
                 contextText = "Hiện chưa có ca mở và chưa có ca đã chốt nào.";
@@ -378,8 +429,10 @@ public class ReportsControl : UserControl
                 var txns = await _shiftService.GetCashTransactionsAsync(
                     DateOnly.FromDateTime(gapStart),
                     DateOnly.FromDateTime(DateTime.Today));
+                if (IsDisposed) return;
+
                 var betweenWithdrawn = txns
-                    .Where(t => !t.WorkSessionId.HasValue && t.CreatedAt >= gapStart)
+                    .Where(t => t.RegisterId == _registerId && !t.WorkSessionId.HasValue && t.CreatedAt >= gapStart)
                     .Sum(t => t.Amount);
 
                 availableCash = Math.Max(0m, lastClosed.EndCash - betweenWithdrawn);
@@ -387,13 +440,15 @@ public class ReportsControl : UserControl
             }
         }
 
-        using var dlg = new CoffeeShop.WinForms.Forms.WithdrawCashDialog(contextText, availableCash);
+        using var dlg = new CoffeeShop.WinForms.Forms.WithdrawCashDialog($"Két {_registerId} · {contextText}", availableCash);
         if (dlg.ShowDialog(FindForm()) != DialogResult.OK)
             return;
+        if (IsDisposed) return;
 
         var res = await _shiftService.WithdrawCashAsync(
-            _appSession.CurrentUser.Id,
-            new AdminWithdrawCashRequest(dlg.Amount, dlg.Reason));
+            user.Id,
+            new AdminWithdrawCashRequest(dlg.Amount, dlg.Reason, active?.Id ?? 0));
+        if (IsDisposed) return;
 
         if (!res.Success)
         {

@@ -11,10 +11,12 @@ namespace CoffeeShop.Infrastructure.Services;
 public class OrderService : IOrderService
 {
     private readonly IDbContextFactory<CoffeeDbContext> _dbFactory;
+    private readonly string _registerId;
 
-    public OrderService(IDbContextFactory<CoffeeDbContext> dbFactory)
+    public OrderService(IDbContextFactory<CoffeeDbContext> dbFactory, AppSettings? settings = null)
     {
         _dbFactory = dbFactory;
+        _registerId = settings?.RegisterId ?? WorkSession.DefaultRegisterId;
     }
 
     public async Task<ServiceResult<OrderDto>> CheckoutAsync(CheckoutRequest request)
@@ -23,14 +25,16 @@ public class OrderService : IOrderService
             return ServiceResult<OrderDto>.Fail("Giỏ hàng trống hoặc có số lượng không hợp lệ.");
 
         await using var db = await _dbFactory.CreateDbContextAsync();
-        await using var tx = await db.Database.BeginTransactionAsync();
+        await using var tx = await db.BeginWriteTransactionAsync();
 
         var user = await db.Users.FirstOrDefaultAsync(u => u.Id == request.UserId && u.IsActive);
-        if (user is null)
+        if (user is null || user.Role is not (UserRole.Staff or UserRole.Admin))
             return ServiceResult<OrderDto>.Fail("Người dùng không hợp lệ hoặc đã bị khóa.");
 
         var activeSession = await db.WorkSessions
-            .FirstOrDefaultAsync(ws => ws.UserId == request.UserId && ws.Status == WorkSessionStatus.Open);
+            .SingleOrDefaultAsync(ws => ws.RegisterId == _registerId && ws.Status == WorkSessionStatus.Open &&
+                (!request.WorkSessionId.HasValue || ws.Id == request.WorkSessionId) &&
+                (ws.UserId == user.Id || (user.Role == UserRole.Staff && ws.User!.Role == UserRole.Staff)));
         if (activeSession is null)
             return ServiceResult<OrderDto>.Fail("Bạn chưa vào ca làm việc! Vui lòng mở ca trước khi bán hàng.");
 
@@ -132,6 +136,7 @@ public class OrderService : IOrderService
         {
             OrderCode = orderCode,
             UserId = request.UserId,
+            User = user,
             WorkSessionId = activeSession.Id,
             OrderDate = orderTime,
             Subtotal = subtotal,
@@ -193,8 +198,7 @@ public class OrderService : IOrderService
         await db.SaveChangesAsync();
         await tx.CommitAsync();
 
-        var saved = await GetOrderDetailAsync(order.Id);
-        return ServiceResult<OrderDto>.Ok(saved!, $"Thanh toán thành công đơn {order.OrderCode}!");
+        return ServiceResult<OrderDto>.Ok(MapOrderDto(order), $"Thanh toán thành công đơn {order.OrderCode}!");
     }
 
     public async Task<IReadOnlyList<OrderDto>> GetOrdersAsync(OrderFilterRequest filter)
@@ -248,7 +252,7 @@ public class OrderService : IOrderService
             return ServiceResult.Fail("Vui lòng nhập lý do hủy đơn.");
 
         await using var db = await _dbFactory.CreateDbContextAsync();
-        await using var tx = await db.Database.BeginTransactionAsync();
+        await using var tx = await db.BeginWriteTransactionAsync();
 
         var adminUser = await db.Users.AsNoTracking()
             .FirstOrDefaultAsync(u => u.Id == adminUserId && u.IsActive);

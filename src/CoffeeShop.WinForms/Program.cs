@@ -1,5 +1,6 @@
 using CoffeeShop.Application.Common;
 using CoffeeShop.Application.Interfaces;
+using CoffeeShop.Domain.Entities;
 using CoffeeShop.Infrastructure;
 using CoffeeShop.Infrastructure.Data;
 using CoffeeShop.WinForms.Forms;
@@ -33,16 +34,27 @@ internal static class Program
             ?? throw new InvalidOperationException("Thiếu ConnectionStrings:DefaultConnection trong appsettings.json.");
 
         var appSection = configuration.GetSection("AppSettings");
-        var appSettings = new AppSettings
+        AppSettings appSettings;
+        try
         {
-            EnforceStaffSchedule = !bool.TryParse(appSection["EnforceStaffSchedule"], out var enforce) || enforce,
-            StoreName = appSection["StoreName"] ?? "Nguyễn Văn Coffee",
-            StoreAddress = appSection["StoreAddress"] ?? "Hải Phòng, Việt Nam",
-            WifiInfo = appSection["WifiInfo"] ?? "Wifi: nguyenvan_coffee / Pass: 12345678",
-            BankCode = appSection["BankCode"] ?? "MB",
-            BankAccountNo = appSection["BankAccountNo"] ?? "0123456789",
-            BankAccountName = appSection["BankAccountName"] ?? "NGUYEN VAN COFFEE"
-        };
+            appSettings = new AppSettings
+            {
+                RegisterId = appSection["RegisterId"] ?? WorkSession.DefaultRegisterId,
+                EnforceStaffSchedule = !bool.TryParse(appSection["EnforceStaffSchedule"], out var enforce) || enforce,
+                StoreName = appSection["StoreName"] ?? "Nguyễn Văn Coffee",
+                StoreAddress = appSection["StoreAddress"] ?? "Hải Phòng, Việt Nam",
+                WifiInfo = appSection["WifiInfo"] ?? "Wifi: nguyenvan_coffee / Pass: 12345678",
+                BankCode = appSection["BankCode"] ?? "MB",
+                BankAccountNo = appSection["BankAccountNo"] ?? "0123456789",
+                BankAccountName = appSection["BankAccountName"] ?? "NGUYEN VAN COFFEE",
+                CustomQrImagePath = appSection["CustomQrImagePath"]
+            };
+        }
+        catch (ArgumentException ex)
+        {
+            MessageBox.Show(ex.Message, "Lỗi cấu hình két", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
 
         var services = new ServiceCollection();
         services.AddSingleton(appSettings);

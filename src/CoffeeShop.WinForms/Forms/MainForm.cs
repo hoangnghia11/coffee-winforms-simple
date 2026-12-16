@@ -20,12 +20,14 @@ public class MainForm : Form
     private readonly Label _lblPageTitle = new();
     private readonly Label _lblUserBadge = new();
     private readonly Label _lblShiftBadge = new();
+    private readonly ComboBox? _profilePicker;
     private readonly Button _btnShiftAction;
 
     private readonly Dictionary<string, Button> _navButtons = new();
     private readonly Dictionary<string, UserControl> _controls = new();
     private string? _activeKey;
     private int _navVersion;
+    private int _shiftBadgeVersion;
     private CustomerDisplayForm? _customerDisplay;
 
     public bool LoggedOut { get; private set; }
@@ -88,10 +90,15 @@ public class MainForm : Form
             AutoScroll = true
         };
 
-        var btnLogout = CoffeeTheme.CreateDangerButton("Đăng xuất", 206, 40);
+        var btnLogout = CoffeeTheme.CreateSecondaryButton("Đăng xuất", 206, 38);
+        btnLogout.BackColor = ColorTranslator.FromHtml("#4E342E");
+        btnLogout.ForeColor = CoffeeTheme.Latte;
+        btnLogout.FlatAppearance.BorderSize = 0;
+        btnLogout.FlatAppearance.MouseOverBackColor = CoffeeTheme.Mocha;
         btnLogout.Dock = DockStyle.Bottom;
         btnLogout.Click += async (_, _) =>
         {
+            btnLogout.Enabled = false;
             try
             {
                 await LogoutAsync();
@@ -100,6 +107,10 @@ public class MainForm : Form
             {
                 if (!IsDisposed)
                     MessageBox.Show($"Lỗi khi đăng xuất: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                if (!IsDisposed) btnLogout.Enabled = true;
             }
         };
 
@@ -115,17 +126,23 @@ public class MainForm : Form
             BackColor = CoffeeTheme.Surface,
             Padding = new Padding(16, 8, 16, 8)
         };
+        topBar.Paint += (_, e) =>
+        {
+            using var pen = new Pen(CoffeeTheme.Border, 1);
+            e.Graphics.DrawLine(pen, 0, topBar.Height - 1, topBar.Width, topBar.Height - 1);
+        };
 
         _lblPageTitle.Dock = DockStyle.Left;
         _lblPageTitle.Width = 310;
         _lblPageTitle.Font = CoffeeTheme.TitleFont;
         _lblPageTitle.ForeColor = CoffeeTheme.Espresso;
         _lblPageTitle.TextAlign = ContentAlignment.MiddleLeft;
+        _lblPageTitle.UseMnemonic = false;
 
         var rightTopFlow = new FlowLayoutPanel
         {
             Dock = DockStyle.Right,
-            Width = 630,
+            Width = 620,
             FlowDirection = FlowDirection.RightToLeft,
             WrapContents = false,
             Padding = new Padding(0, 2, 0, 0)
@@ -140,6 +157,7 @@ public class MainForm : Form
         _btnShiftAction.Visible = user.Role != UserRole.WarehouseStaff;
         _btnShiftAction.Click += async (_, _) =>
         {
+            _btnShiftAction.Enabled = false;
             try
             {
                 await ToggleShiftAsync();
@@ -148,6 +166,10 @@ public class MainForm : Form
             {
                 if (!IsDisposed)
                     MessageBox.Show($"Lỗi thao tác ca: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                if (!IsDisposed) _btnShiftAction.Enabled = true;
             }
         };
 
@@ -162,7 +184,37 @@ public class MainForm : Form
         _lblUserBadge.Padding = new Padding(8, 8, 12, 0);
         _lblUserBadge.Text = $"Xin chào, {user.FullName}";
 
-        rightTopFlow.Controls.AddRange(new Control[] { _btnShiftAction, btnCustomerDisplay, _lblShiftBadge, _lblUserBadge });
+        rightTopFlow.Controls.AddRange(new Control[] { _btnShiftAction, btnCustomerDisplay, _lblShiftBadge });
+        if (user.Role is UserRole.Staff or UserRole.WarehouseStaff)
+        {
+            _profilePicker = new ComboBox
+            {
+                AccessibleName = "Tài khoản đang thao tác",
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                DisplayMember = nameof(ProfileChoice.Label),
+                DropDownWidth = 280,
+                Width = 184,
+                Margin = new Padding(0, 5, 8, 0)
+            };
+            rightTopFlow.Controls.Add(_profilePicker);
+            RefreshProfilePicker();
+            _profilePicker.SelectionChangeCommitted += async (_, _) =>
+            {
+                try
+                {
+                    await SelectProfileAsync();
+                }
+                catch (Exception ex)
+                {
+                    if (!IsDisposed)
+                        MessageBox.Show($"Lỗi đổi tài khoản: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            };
+        }
+        else
+        {
+            rightTopFlow.Controls.Add(_lblUserBadge);
+        }
         topBar.Controls.Add(rightTopFlow);
         topBar.Controls.Add(_lblPageTitle);
 
@@ -182,7 +234,8 @@ public class MainForm : Form
                 await RefreshShiftBadgeAsync();
                 if (IsDisposed) return;
                 var initialKey = user.Role == UserRole.WarehouseStaff ? "warehouse" : "dashboard";
-                await NavigateAsync(initialKey);
+                if (_activeKey is null)
+                    await NavigateAsync(initialKey);
 
                 if (!IsDisposed && user.Role is UserRole.Admin or UserRole.Staff)
                     _ = PreloadPosThumbnailsInBackgroundAsync();
@@ -195,26 +248,67 @@ public class MainForm : Form
         };
     }
 
+    private sealed record ProfileChoice(int? UserId, string Label);
+
+    private void RefreshProfilePicker()
+    {
+        if (_profilePicker is null) return;
+
+        _profilePicker.Items.Clear();
+        foreach (var user in _appSession.Users)
+        {
+            var index = _profilePicker.Items.Add(new ProfileChoice(user.Id, $"{user.FullName} ({user.Username})"));
+            if (user.Id == _appSession.CurrentUser?.Id)
+                _profilePicker.SelectedIndex = index;
+        }
+        _profilePicker.Items.Add(new ProfileChoice(null, "Thêm tài khoản…"));
+    }
+
+    private async Task SelectProfileAsync()
+    {
+        if (_profilePicker?.SelectedItem is not ProfileChoice choice) return;
+        if (choice.UserId is not int userId)
+        {
+            RefreshProfilePicker();
+            using var login = new LoginForm(_services.GetRequiredService<IAuthService>(), _appSession, _settings, addProfile: true);
+            if (login.ShowDialog(this) == DialogResult.OK)
+                RefreshProfilePicker();
+            return;
+        }
+
+        if (_appSession.SelectUser(userId))
+            await RefreshProfileAsync();
+    }
+
+    private Task RefreshProfileAsync()
+    {
+        var shiftRefresh = RefreshShiftBadgeAsync();
+        if (_activeKey is "dashboard" or "orders" && _controls.TryGetValue(_activeKey, out var control))
+            return Task.WhenAll(shiftRefresh, RefreshControlAsync(_activeKey, control));
+
+        return shiftRefresh;
+    }
+
     private void BuildMenuItems(UserRole role, FlowLayoutPanel navPanel)
     {
         if (role is UserRole.Admin or UserRole.Staff)
         {
             AddNavButton(navPanel, "dashboard", "Tổng quan");
-            AddNavButton(navPanel, "pos", "Bán hàng (POS)");
+            AddNavButton(navPanel, "pos", "Bán hàng");
             AddNavButton(navPanel, "orders", "Đơn hàng");
         }
 
         if (role == UserRole.Admin)
-            AddNavButton(navPanel, "menu", "Thực đơn & Công thức");
+            AddNavButton(navPanel, "menu", "Thực đơn");
 
         if (role is UserRole.Admin or UserRole.WarehouseStaff)
-            AddNavButton(navPanel, "warehouse", "Kho nguyên liệu");
+            AddNavButton(navPanel, "warehouse", "Kho hàng");
 
         if (role == UserRole.Admin)
         {
-            AddNavButton(navPanel, "vouchers", "Khuyến mãi (Voucher)");
-            AddNavButton(navPanel, "users", "Nhân sự & Lịch làm");
-            AddNavButton(navPanel, "reports", "Báo cáo & Dòng tiền");
+            AddNavButton(navPanel, "vouchers", "Khuyến mãi");
+            AddNavButton(navPanel, "users", "Nhân sự");
+            AddNavButton(navPanel, "reports", "Báo cáo");
         }
     }
 
@@ -231,7 +325,8 @@ public class MainForm : Form
             ForeColor = CoffeeTheme.Latte,
             Font = CoffeeTheme.BodyBoldFont,
             Cursor = Cursors.Hand,
-            UseVisualStyleBackColor = false
+            UseVisualStyleBackColor = false,
+            UseMnemonic = false
         };
         btn.FlatAppearance.BorderSize = 0;
         btn.FlatAppearance.MouseOverBackColor = CoffeeTheme.Mocha;
@@ -334,7 +429,8 @@ public class MainForm : Form
             _services.GetRequiredService<IReportService>(),
             _shiftService,
             _appSession,
-            k => _ = NavigateAsync(k)),
+            k => _ = NavigateAsync(k),
+            _appSession.IsAdmin ? OpenQrSettingsDialog : null),
         "pos" => new PosControl(
             _services.GetRequiredService<IMenuService>(),
             _services.GetRequiredService<IOrderService>(),
@@ -364,7 +460,8 @@ public class MainForm : Form
             _services.GetRequiredService<IReportService>(),
             _shiftService,
             _services.GetRequiredService<ICsvExportService>(),
-            _appSession),
+            _appSession,
+            _settings),
         _ => throw new ArgumentOutOfRangeException(nameof(key))
     };
 
@@ -387,8 +484,10 @@ public class MainForm : Form
         if (user is null || user.Role == UserRole.WarehouseStaff || IsDisposed)
             return;
 
+        var badgeVersion = ++_shiftBadgeVersion;
+        var profileVersion = _appSession.ProfileVersion;
         var session = await _shiftService.GetActiveSessionAsync(user.Id);
-        if (IsDisposed) return;
+        if (IsDisposed || badgeVersion != _shiftBadgeVersion || profileVersion != _appSession.ProfileVersion) return;
 
         _appSession.SetActiveSession(session);
 
@@ -402,7 +501,7 @@ public class MainForm : Form
         else
         {
             _lblShiftBadge.ForeColor = CoffeeTheme.AccentGreen;
-            _lblShiftBadge.Text = $"Ca #{session.Id} đang mở ({session.StartTime:HH:mm})";
+            _lblShiftBadge.Text = $"Ca #{session.Id} · {session.StartTime:HH:mm}";
             _btnShiftAction.Text = "Chốt ca";
             _btnShiftAction.BackColor = CoffeeTheme.DangerRed;
         }
@@ -413,10 +512,14 @@ public class MainForm : Form
         var user = _appSession.CurrentUser;
         if (user is null || IsDisposed) return;
 
-        if (_appSession.ActiveSession is null)
+        var profileVersion = _appSession.ProfileVersion;
+        var active = await _shiftService.GetActiveSessionAsync(user.Id);
+        if (IsDisposed || profileVersion != _appSession.ProfileVersion) return;
+
+        if (active is null)
         {
             var anyOpen = await _shiftService.GetAnyActiveSessionAsync();
-            if (IsDisposed) return;
+            if (IsDisposed || profileVersion != _appSession.ProfileVersion) return;
 
             using var dlg = new StartShiftDialog(_shiftService, user.Id, anyOpen);
             if (dlg.ShowDialog(this) == DialogResult.OK)
@@ -425,7 +528,7 @@ public class MainForm : Form
         else
         {
             var preview = await _shiftService.GetCurrentShiftPreviewAsync(user.Id);
-            if (IsDisposed) return;
+            if (IsDisposed || profileVersion != _appSession.ProfileVersion) return;
 
             if (!preview.Success || preview.Data is null)
             {
@@ -446,10 +549,11 @@ public class MainForm : Form
     private async Task LogoutAsync()
     {
         var user = _appSession.CurrentUser;
+        var profileVersion = _appSession.ProfileVersion;
         if (user is not null && user.Role != UserRole.WarehouseStaff && !IsDisposed)
         {
             var active = await _shiftService.GetActiveSessionAsync(user.Id);
-            if (IsDisposed) return;
+            if (IsDisposed || profileVersion != _appSession.ProfileVersion) return;
 
             if (active is not null)
             {
@@ -465,22 +569,44 @@ public class MainForm : Form
                 if (confirm == DialogResult.Yes)
                 {
                     var preview = await _shiftService.GetCurrentShiftPreviewAsync(user.Id);
-                    if (IsDisposed) return;
+                    if (IsDisposed || profileVersion != _appSession.ProfileVersion) return;
 
-                    if (preview.Success && preview.Data is not null)
+                    if (!preview.Success || preview.Data is null)
                     {
-                        using var dlg = new EndShiftDialog(_shiftService, user.Id, preview.Data);
-                        if (dlg.ShowDialog(this) != DialogResult.OK)
-                            return;
+                        MessageBox.Show(preview.Message, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
                     }
+
+                    using var dlg = new EndShiftDialog(_shiftService, user.Id, preview.Data);
+                    if (dlg.ShowDialog(this) != DialogResult.OK)
+                        return;
                 }
             }
         }
 
-        if (IsDisposed) return;
+        if (IsDisposed || profileVersion != _appSession.ProfileVersion) return;
+
+        if (_appSession.Users.Count > 1)
+        {
+            _appSession.RemoveCurrentUser();
+            RefreshProfilePicker();
+            await RefreshProfileAsync();
+            return;
+        }
+
         _appSession.Clear();
         LoggedOut = true;
         Close();
+    }
+
+    private void OpenQrSettingsDialog()
+    {
+        if (!_appSession.IsAdmin)
+            return;
+
+        using var dlg = new QrSettingsDialog(_settings);
+        if (dlg.ShowDialog(this) == DialogResult.OK)
+            MessageBox.Show("Đã lưu cấu hình mã QR chuyển khoản.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
     private void ToggleCustomerDisplay()

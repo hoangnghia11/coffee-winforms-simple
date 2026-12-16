@@ -66,7 +66,7 @@ public class ReportAndCsvTests
         await shiftSvc.StartShiftAsync(staffId, 100000m);
         await orderSvc.CheckoutAsync(new CheckoutRequest(staffId, PaymentMethod.Cash, null, null, [new CartItemRequest(latte.Id, 1)]));
 
-        await shiftSvc.StartShiftAsync(adminId, 200000m);
+        await shiftSvc.StartShiftAsync(adminId, 200000m, (await shiftSvc.GetAnyActiveSessionAsync())!.Id);
         await orderSvc.CheckoutAsync(new CheckoutRequest(
             adminId,
             PaymentMethod.Transfer,
@@ -159,6 +159,51 @@ public class ReportAndCsvTests
         {
             Thread.CurrentThread.CurrentCulture = originalCulture;
             Thread.CurrentThread.CurrentUICulture = originalUiCulture;
+            if (Directory.Exists(tempDir))
+                Directory.Delete(tempDir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void CsvExportService_NeutralizesLeadingFormulaCharactersInTextFields_WhileKeepingNumericColumnsIntact()
+    {
+        var tempDir = Path.Combine(Path.GetTempPath(), "CoffeeCsvFormulaTest_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tempDir);
+
+        try
+        {
+            var svc = new CsvExportService();
+            var now = new DateTime(2026, 11, 22, 13, 30, 0);
+
+            var ordersFile = Path.Combine(tempDir, "orders_formula.csv");
+            svc.ExportOrders(ordersFile,
+            [
+                new OrderDto(1, "=ORD-1", 1, "+Admin", 1, now, 50000m, "-VIP", 10m, 5000m, 45000m,
+                    PaymentMethod.Cash, OrderStatus.Cancelled, "Admin", now, "@SUM(A1:A2)", [])
+            ]);
+            var ordersText = File.ReadAllText(ordersFile, Encoding.UTF8);
+            Assert.Contains("\"'=ORD-1\"", ordersText);
+            Assert.Contains("\"'+Admin\"", ordersText);
+            Assert.Contains("\"'-VIP\"", ordersText);
+            Assert.Contains("\"'@SUM(A1:A2)\"", ordersText);
+            Assert.Contains(",50000,\"'-VIP\",5000,45000,", ordersText);
+
+            var cfFile = Path.Combine(tempDir, "cf_formula.csv");
+            svc.ExportCashFlow(cfFile,
+            [
+                new CashFlowRowDto(1, "=Staff", now, now, WorkSessionStatus.Closed, 100000m, 95000m, -5000m,
+                    25000m, 0m, 25000m, 120000m, 105000m, -15000m, "-Thiếu tiền", 0m, "REG-1")
+            ]);
+            var cfText = File.ReadAllText(cfFile, Encoding.UTF8);
+            Assert.Contains("\"'=Staff\"", cfText);
+            Assert.Contains("\"'-Thiếu tiền\"", cfText);
+            // Negative numeric columns remain raw numbers without formula neutralization
+            Assert.Contains(",100000,95000,-5000,25000,0,25000,0,120000,105000,-15000,", cfText);
+            Assert.DoesNotContain("'-5000", cfText);
+            Assert.DoesNotContain("'-15000", cfText);
+        }
+        finally
+        {
             if (Directory.Exists(tempDir))
                 Directory.Delete(tempDir, recursive: true);
         }

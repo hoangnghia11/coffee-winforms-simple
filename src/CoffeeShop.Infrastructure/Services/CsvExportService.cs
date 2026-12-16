@@ -75,7 +75,7 @@ public class CsvExportService : ICsvExportService
     public void ExportCashFlow(string filePath, IReadOnlyList<CashFlowRowDto> rows)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("MaCa,NhanVien,BatDau,KetThuc,TrangThai,CuoiCaTruoc,TienDauCa,LechBanGiao,TienMatBanHang,ChuyenKhoanBanHang,TongDoanhThu,AdminRutKet,TienMatKyVong,TienCuoiCa,LechKiemKe,GhiChu");
+        sb.AppendLine("MaCa,NhanVien,BatDau,KetThuc,TrangThai,CuoiCaTruoc,TienDauCa,LechBanGiao,TienMatBanHang,ChuyenKhoanBanHang,TongDoanhThu,AdminRutKet,TienMatKyVong,TienCuoiCa,LechKiemKe,GhiChu,MaKet");
         foreach (var r in rows)
         {
             sb.AppendLine(string.Join(",",
@@ -94,7 +94,8 @@ public class CsvExportService : ICsvExportService
                 Fmt(r.ExpectedCash),
                 Fmt(r.EndCash),
                 Fmt(r.CashVariance),
-                Escape(r.Note ?? "")));
+                Escape(r.Note ?? ""),
+                Escape(r.RegisterId)));
         }
 
         WriteUtf8Bom(filePath, sb.ToString());
@@ -102,9 +103,13 @@ public class CsvExportService : ICsvExportService
 
     private static string Fmt(decimal value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 
-    private static string Escape(string value)
+    private static string Escape(string? value)
     {
-        var escaped = value.Replace("\"", "\"\"");
+        var safe = value ?? string.Empty;
+        if (safe.Length > 0 && safe[0] is '=' or '+' or '-' or '@' or '\t' or '\r')
+            safe = "'" + safe;
+
+        var escaped = safe.Replace("\"", "\"\"");
         return $"\"{escaped}\"";
     }
 

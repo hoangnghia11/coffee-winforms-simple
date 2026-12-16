@@ -13,6 +13,8 @@ public class OrdersControl : UserControl
     private readonly IOrderService _orderService;
     private readonly ICsvExportService _csvExportService;
     private readonly AppSession _appSession;
+    private int _loadVersion;
+    private long _loadedProfileVersion = -1;
     private readonly AppSettings _settings;
 
     private readonly DateTimePicker _dtStart = new();
@@ -44,27 +46,27 @@ public class OrdersControl : UserControl
 
         var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
         _dtStart.Format = DateTimePickerFormat.Short;
-        _dtStart.Width = 115;
+        _dtStart.Width = 104;
         _dtStart.Value = DateTime.Today.AddDays(-7);
 
         _dtEnd.Format = DateTimePickerFormat.Short;
-        _dtEnd.Width = 115;
+        _dtEnd.Width = 104;
         _dtEnd.Value = DateTime.Today;
 
-        _txtSearch.Width = 220;
-        _txtSearch.PlaceholderText = "Mã đơn hoặc tên nhân viên...";
+        _txtSearch.Width = 185;
+        _txtSearch.PlaceholderText = "Mã đơn hoặc nhân viên...";
 
-        var btnFilter = CoffeeTheme.CreatePrimaryButton("Tìm kiếm", 100, 32);
+        var btnFilter = CoffeeTheme.CreatePrimaryButton("Tìm kiếm", 90, 32);
         btnFilter.Click += async (_, _) => await LoadAsync();
 
-        var btnDetail = CoffeeTheme.CreateSecondaryButton("Xem chi tiết", 110, 32);
+        var btnDetail = CoffeeTheme.CreateSecondaryButton("Chi tiết", 86, 32);
         btnDetail.Click += (_, _) => ShowSelectedOrderDetail();
 
-        _btnCancelOrder = CoffeeTheme.CreateDangerButton("Hủy đơn (Admin)", 130, 32);
+        _btnCancelOrder = CoffeeTheme.CreateDangerButton("Hủy đơn", 92, 32);
         _btnCancelOrder.Visible = _appSession.IsAdmin;
         _btnCancelOrder.Click += async (_, _) => await CancelSelectedOrderAsync();
 
-        var btnExport = CoffeeTheme.CreateSecondaryButton("Xuất CSV", 100, 32);
+        var btnExport = CoffeeTheme.CreateSecondaryButton("Xuất CSV", 92, 32);
         btnExport.Click += (_, _) => ExportCsv();
 
         flow.Controls.AddRange(new Control[]
@@ -105,7 +107,16 @@ public class OrdersControl : UserControl
     public async Task LoadAsync()
     {
         var user = _appSession.CurrentUser;
-        if (user is null) return;
+        if (user is null || IsDisposed) return;
+
+        var loadVersion = ++_loadVersion;
+        var profileVersion = _appSession.ProfileVersion;
+        if (_loadedProfileVersion != profileVersion)
+        {
+            _loadedProfileVersion = profileVersion;
+            _currentOrders.Clear();
+            _grid.Rows.Clear();
+        }
 
         _btnCancelOrder.Visible = user.Role == UserRole.Admin;
 
@@ -115,7 +126,10 @@ public class OrdersControl : UserControl
             _txtSearch.Text,
             user.Role == UserRole.Staff ? user.Id : null);
 
-        _currentOrders = (await _orderService.GetOrdersAsync(filter)).ToList();
+        var orders = await _orderService.GetOrdersAsync(filter);
+        if (IsDisposed || loadVersion != _loadVersion || profileVersion != _appSession.ProfileVersion) return;
+
+        _currentOrders = orders.ToList();
 
         _grid.Rows.Clear();
         foreach (var o in _currentOrders)

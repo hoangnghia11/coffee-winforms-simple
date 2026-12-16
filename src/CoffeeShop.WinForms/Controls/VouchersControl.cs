@@ -24,13 +24,13 @@ public class VouchersControl : UserControl
         topPanel.Height = 58;
 
         var flow = new FlowLayoutPanel { Dock = DockStyle.Fill };
-        var btnAdd = CoffeeTheme.CreateSuccessButton("+ Thêm mã giảm giá", 150, 32);
+        var btnAdd = CoffeeTheme.CreatePrimaryButton("+ Thêm mã", 115, 32);
         btnAdd.Click += async (_, _) => await AddAsync();
 
-        var btnToggle = CoffeeTheme.CreatePrimaryButton("Bật / Tắt mã", 130, 32);
+        var btnToggle = CoffeeTheme.CreateSecondaryButton("Bật / Tắt", 100, 32);
         btnToggle.Click += async (_, _) => await ToggleSelectedAsync();
 
-        var btnDelete = CoffeeTheme.CreateDangerButton("Xóa mã", 100, 32);
+        var btnDelete = CoffeeTheme.CreateDangerButton("Xóa mã", 96, 32);
         btnDelete.Click += async (_, _) => await DeleteSelectedAsync();
 
         flow.Controls.AddRange(new Control[] { btnAdd, btnToggle, btnDelete });

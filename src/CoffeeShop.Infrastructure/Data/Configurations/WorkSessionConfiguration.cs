@@ -10,6 +10,9 @@ public class WorkSessionConfiguration : IEntityTypeConfiguration<WorkSession>
     {
         builder.ToTable("WorkSessions");
         builder.HasKey(x => x.Id);
+        builder.Property(x => x.RegisterId).HasMaxLength(32).HasDefaultValue(WorkSession.DefaultRegisterId);
+        builder.HasIndex(x => x.RegisterId).IsUnique().HasFilter("Status = 1");
+        builder.HasOne<User>().WithMany().HasForeignKey(x => x.ClosedByUserId).OnDelete(DeleteBehavior.Restrict);
         builder.Property(x => x.StartCash).HasPrecision(18, 2);
         builder.Property(x => x.EndCash).HasPrecision(18, 2);
         builder.Property(x => x.CashSales).HasPrecision(18, 2);

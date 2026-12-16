@@ -125,7 +125,7 @@ public class MenuService : IMenuService
             .ToList();
 
         await using var db = await _dbFactory.CreateDbContextAsync();
-        await using var tx = await db.Database.BeginTransactionAsync();
+        await using var tx = await db.BeginWriteTransactionAsync();
 
         var categoryExists = await db.Categories.AnyAsync(c => c.Id == request.CategoryId);
         if (!categoryExists)

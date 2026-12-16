@@ -11,18 +11,21 @@ namespace CoffeeShop.Infrastructure.Services;
 public class ShiftService : IShiftService
 {
     private readonly IDbContextFactory<CoffeeDbContext> _dbFactory;
+    private readonly string _registerId;
 
-    public ShiftService(IDbContextFactory<CoffeeDbContext> dbFactory)
+    public ShiftService(IDbContextFactory<CoffeeDbContext> dbFactory, AppSettings? settings = null)
     {
         _dbFactory = dbFactory;
+        _registerId = settings?.RegisterId ?? WorkSession.DefaultRegisterId;
     }
 
     public async Task<WorkSessionDto?> GetActiveSessionAsync(int userId)
     {
         await using var db = await _dbFactory.CreateDbContextAsync();
-        var session = await db.WorkSessions.AsNoTracking()
+        var session = await OpenSessions(db).AsNoTracking()
             .Include(ws => ws.User)
-            .FirstOrDefaultAsync(ws => ws.UserId == userId && ws.Status == WorkSessionStatus.Open);
+            .SingleOrDefaultAsync(ws => db.Users.Any(u => u.Id == userId && u.IsActive &&
+                (ws.UserId == userId || (u.Role == UserRole.Staff && ws.User!.Role == UserRole.Staff))));
 
         return session is null ? null : MapDto(session);
     }
@@ -30,38 +33,33 @@ public class ShiftService : IShiftService
     public async Task<WorkSessionDto?> GetAnyActiveSessionAsync()
     {
         await using var db = await _dbFactory.CreateDbContextAsync();
-        var session = await db.WorkSessions.AsNoTracking()
+        var session = await OpenSessions(db).AsNoTracking()
             .Include(ws => ws.User)
-            .OrderByDescending(ws => ws.Id)
-            .FirstOrDefaultAsync(ws => ws.Status == WorkSessionStatus.Open);
+            .SingleOrDefaultAsync();
 
         return session is null ? null : MapDto(session);
     }
 
-    public async Task<ServiceResult<WorkSessionDto>> StartShiftAsync(int userId, decimal startCash)
+    public async Task<ServiceResult<WorkSessionDto>> StartShiftAsync(int userId, decimal startCash, int? expectedOpenSessionId = null)
     {
         if (startCash < 0)
             return ServiceResult<WorkSessionDto>.Fail("Tiền đầu ca không được âm.");
 
         await using var db = await _dbFactory.CreateDbContextAsync();
-        await using var tx = await db.Database.BeginTransactionAsync();
+        await using var tx = await db.BeginWriteTransactionAsync();
 
         var user = await db.Users.FirstOrDefaultAsync(u => u.Id == userId && u.IsActive);
-        if (user is null)
-            return ServiceResult<WorkSessionDto>.Fail("Tài khoản không hợp lệ hoặc đã bị khóa.");
+        if (user is null || user.Role is not (UserRole.Staff or UserRole.Admin))
+            return ServiceResult<WorkSessionDto>.Fail("Tài khoản không có quyền mở ca hoặc đã bị khóa.");
 
-        var hasSelfOpen = await db.WorkSessions.AnyAsync(ws =>
-            ws.UserId == userId && ws.Status == WorkSessionStatus.Open);
-        if (hasSelfOpen)
+        var oldSession = await OpenSessions(db).SingleOrDefaultAsync();
+        if (oldSession?.UserId == userId)
             return ServiceResult<WorkSessionDto>.Fail("Bạn đang trong một ca làm việc rồi.");
+        if (oldSession?.Id != expectedOpenSessionId)
+            return ServiceResult<WorkSessionDto>.Fail("Ca của két đã thay đổi. Vui lòng kiểm tra lại trước khi mở ca.");
+        var now = await GetCurrentTimeAsync(db);
 
-        var now = DateTime.Now;
-        var otherOpenSessions = await db.WorkSessions
-            .Where(ws => ws.Status == WorkSessionStatus.Open)
-            .ToListAsync();
-
-        var forcedOldClose = false;
-        foreach (var oldSession in otherOpenSessions)
+        if (oldSession is not null)
         {
             var sales = await ComputeSessionSalesAsync(db, oldSession.Id);
             var withdrawn = await ComputeSessionWithdrawnAsync(db, oldSession.Id);
@@ -74,12 +72,14 @@ public class ShiftService : IShiftService
             oldSession.CashVariance = startCash - oldSession.ExpectedCash;
             oldSession.Note = "Hệ thống tự chốt do nhân viên mới vào ca.";
             oldSession.Status = WorkSessionStatus.Closed;
-            forcedOldClose = true;
+            oldSession.ClosedByUserId = userId;
+            await db.SaveChangesAsync();
         }
 
         var newSession = new WorkSession
         {
             UserId = userId,
+            RegisterId = _registerId,
             StartTime = now,
             StartCash = startCash,
             EndCash = 0m,
@@ -96,7 +96,7 @@ public class ShiftService : IShiftService
         await tx.CommitAsync();
 
         newSession.User = user;
-        var msg = forcedOldClose
+        var msg = oldSession is not null
             ? "Đã tự động chốt ca trước và mở ca mới thành công!"
             : "Bắt đầu ca làm việc thành công!";
 
@@ -106,8 +106,9 @@ public class ShiftService : IShiftService
     public async Task<ServiceResult<EndShiftSummaryDto>> GetCurrentShiftPreviewAsync(int userId)
     {
         await using var db = await _dbFactory.CreateDbContextAsync();
-        var session = await db.WorkSessions.AsNoTracking()
-            .FirstOrDefaultAsync(ws => ws.UserId == userId && ws.Status == WorkSessionStatus.Open);
+        var session = await OpenSessions(db).AsNoTracking()
+            .SingleOrDefaultAsync(ws => db.Users.Any(u => u.Id == userId && u.IsActive &&
+                (ws.UserId == userId || u.Role == UserRole.Admin || (u.Role == UserRole.Staff && ws.User!.Role == UserRole.Staff))));
 
         if (session is null)
             return ServiceResult<EndShiftSummaryDto>.Fail("Bạn chưa mở ca làm việc nào.");
@@ -128,17 +129,19 @@ public class ShiftService : IShiftService
         return ServiceResult<EndShiftSummaryDto>.Ok(summary);
     }
 
-    public async Task<ServiceResult<WorkSessionDto>> EndShiftAsync(int userId, decimal endCash, string? note)
+    public async Task<ServiceResult<WorkSessionDto>> EndShiftAsync(int userId, decimal endCash, string? note, int? expectedSessionId = null)
     {
         if (endCash < 0)
             return ServiceResult<WorkSessionDto>.Fail("Tiền mặt thực tế không được âm.");
 
         await using var db = await _dbFactory.CreateDbContextAsync();
-        await using var tx = await db.Database.BeginTransactionAsync();
+        await using var tx = await db.BeginWriteTransactionAsync();
 
-        var session = await db.WorkSessions
+        var session = await OpenSessions(db)
             .Include(ws => ws.User)
-            .FirstOrDefaultAsync(ws => ws.UserId == userId && ws.Status == WorkSessionStatus.Open);
+            .SingleOrDefaultAsync(ws => (!expectedSessionId.HasValue || ws.Id == expectedSessionId) &&
+                db.Users.Any(u => u.Id == userId && u.IsActive &&
+                    (ws.UserId == userId || (u.Role == UserRole.Staff && ws.User!.Role == UserRole.Staff))));
 
         if (session is null)
             return ServiceResult<WorkSessionDto>.Fail("Không tìm thấy ca làm việc đang mở.");
@@ -146,7 +149,7 @@ public class ShiftService : IShiftService
         var sales = await ComputeSessionSalesAsync(db, session.Id);
         var withdrawn = await ComputeSessionWithdrawnAsync(db, session.Id);
 
-        session.EndTime = DateTime.Now;
+        session.EndTime = await GetCurrentTimeAsync(db);
         session.CashSales = sales.CashSales;
         session.TransferSales = sales.TransferSales;
         session.TotalSales = sales.CashSales + sales.TransferSales;
@@ -155,6 +158,7 @@ public class ShiftService : IShiftService
         session.CashVariance = endCash - session.ExpectedCash;
         session.Note = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
         session.Status = WorkSessionStatus.Closed;
+        session.ClosedByUserId = userId;
 
         await db.SaveChangesAsync();
         await tx.CommitAsync();
@@ -178,15 +182,17 @@ public class ShiftService : IShiftService
 
         var allWithdrawals = await db.CashTransactions.AsNoTracking()
             .Where(ct => ct.Type == CashTransactionType.AdminWithdrawal && ct.CreatedAt <= endDt)
-            .Select(ct => new { ct.WorkSessionId, ct.Amount, ct.CreatedAt })
+            .Select(ct => new { ct.WorkSessionId, ct.Amount, ct.CreatedAt, ct.RegisterId })
             .ToListAsync();
 
         var rows = new List<CashFlowRowDto>();
-        decimal? previousEndCash = null;
-        DateTime? previousClosedEndTime = null;
+        var lastClosedByRegister = new Dictionary<string, WorkSession>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var s in allSessions)
         {
+            lastClosedByRegister.TryGetValue(s.RegisterId, out var previous);
+            var previousEndCash = previous?.EndCash;
+            var previousClosedEndTime = previous?.EndTime ?? previous?.StartTime;
             var inShiftWithdrawn = allWithdrawals
                 .Where(w => w.WorkSessionId == s.Id)
                 .Sum(w => w.Amount);
@@ -194,6 +200,7 @@ public class ShiftService : IShiftService
             var betweenWithdrawn = (previousEndCash.HasValue && previousClosedEndTime.HasValue)
                 ? allWithdrawals
                     .Where(w => !w.WorkSessionId.HasValue
+                        && string.Equals(w.RegisterId, s.RegisterId, StringComparison.OrdinalIgnoreCase)
                         && w.CreatedAt >= previousClosedEndTime.Value
                         && w.CreatedAt <= s.StartTime)
                     .Sum(w => w.Amount)
@@ -241,14 +248,12 @@ public class ShiftService : IShiftService
                     s.EndCash,
                     s.CashVariance,
                     s.Note,
-                    inShiftWithdrawn));
+                    inShiftWithdrawn,
+                    s.RegisterId));
             }
 
             if (s.Status == WorkSessionStatus.Closed)
-            {
-                previousEndCash = s.EndCash;
-                previousClosedEndTime = s.EndTime ?? s.StartTime;
-            }
+                lastClosedByRegister[s.RegisterId] = s;
         }
 
         rows.Reverse();
@@ -264,15 +269,15 @@ public class ShiftService : IShiftService
             return ServiceResult<CashTransactionDto>.Fail("Vui lòng nhập lý do rút tiền.");
 
         await using var db = await _dbFactory.CreateDbContextAsync();
+        await using var tx = await db.BeginWriteTransactionAsync();
 
         var admin = await db.Users.FirstOrDefaultAsync(u => u.Id == adminUserId && u.IsActive);
         if (admin is null || admin.Role != UserRole.Admin)
             return ServiceResult<CashTransactionDto>.Fail("Chỉ Admin mới có quyền rút tiền từ két.");
 
-        var openSession = await db.WorkSessions
-            .Where(ws => ws.Status == WorkSessionStatus.Open)
-            .OrderByDescending(ws => ws.Id)
-            .FirstOrDefaultAsync();
+        var openSession = await OpenSessions(db).SingleOrDefaultAsync();
+        if (request.ExpectedOpenSessionId is int expectedId && expectedId != (openSession?.Id ?? 0))
+            return ServiceResult<CashTransactionDto>.Fail("Ca của két đã thay đổi. Vui lòng kiểm tra lại trước khi rút tiền.");
 
         int? workSessionId;
         decimal availableCash;
@@ -287,7 +292,7 @@ public class ShiftService : IShiftService
         else
         {
             var lastClosed = await db.WorkSessions.AsNoTracking()
-                .Where(ws => ws.Status == WorkSessionStatus.Closed)
+                .Where(ws => ws.RegisterId == _registerId && ws.Status == WorkSessionStatus.Closed)
                 .OrderByDescending(ws => ws.Id)
                 .FirstOrDefaultAsync();
 
@@ -297,6 +302,7 @@ public class ShiftService : IShiftService
             var gapStart = lastClosed.EndTime ?? lastClosed.StartTime;
             var betweenWithdrawn = (await db.CashTransactions.AsNoTracking()
                 .Where(ct => ct.WorkSessionId == null
+                    && ct.RegisterId == _registerId
                     && ct.Type == CashTransactionType.AdminWithdrawal
                     && ct.CreatedAt >= gapStart)
                 .Select(ct => ct.Amount)
@@ -317,14 +323,16 @@ public class ShiftService : IShiftService
         {
             WorkSessionId = workSessionId,
             UserId = adminUserId,
+            RegisterId = _registerId,
             Type = CashTransactionType.AdminWithdrawal,
             Amount = request.Amount,
             Reason = request.Reason.Trim(),
-            CreatedAt = DateTime.Now
+            CreatedAt = await GetCurrentTimeAsync(db)
         };
 
         db.CashTransactions.Add(entity);
         await db.SaveChangesAsync();
+        await tx.CommitAsync();
 
         return ServiceResult<CashTransactionDto>.Ok(
             new CashTransactionDto(
@@ -335,7 +343,8 @@ public class ShiftService : IShiftService
                 entity.Type,
                 entity.Amount,
                 entity.Reason,
-                entity.CreatedAt),
+                entity.CreatedAt,
+                entity.RegisterId),
             "Đã ghi nhận rút tiền khỏi két.");
     }
 
@@ -361,8 +370,17 @@ public class ShiftService : IShiftService
             ct.Type,
             ct.Amount,
             ct.Reason,
-            ct.CreatedAt)).ToList();
+            ct.CreatedAt,
+            ct.RegisterId)).ToList();
     }
+
+    private IQueryable<WorkSession> OpenSessions(CoffeeDbContext db) =>
+        db.WorkSessions.Where(ws => ws.RegisterId == _registerId && ws.Status == WorkSessionStatus.Open);
+
+    private static async Task<DateTime> GetCurrentTimeAsync(CoffeeDbContext db) =>
+        db.Database.IsSqlServer()
+            ? await db.Database.SqlQueryRaw<DateTime>("SELECT SYSDATETIME() AS [Value]").SingleAsync()
+            : DateTime.Now;
 
     private static async Task<decimal> ComputeSessionWithdrawnAsync(CoffeeDbContext db, int sessionId)
     {
@@ -410,5 +428,7 @@ public class ShiftService : IShiftService
         ws.ExpectedCash,
         ws.CashVariance,
         ws.Note,
-        ws.Status);
+        ws.Status,
+        ws.RegisterId,
+        ws.ClosedByUserId);
 }
