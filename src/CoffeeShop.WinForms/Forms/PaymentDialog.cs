@@ -6,66 +6,30 @@ using CoffeeShop.WinForms.Theme;
 
 namespace CoffeeShop.WinForms.Forms;
 
-public class PaymentDialog : Form
+public partial class PaymentDialog : Form
 {
     private readonly decimal _finalAmount;
-    private readonly AppSettings _settings;
-
-    private readonly RadioButton _rbCash = new();
-    private readonly RadioButton _rbTransfer = new();
-    private readonly Panel _cashPanel = new();
-    private readonly Panel _transferPanel = new();
-    private readonly NumericUpDown _numReceived = new();
-    private readonly Label _lblChange = new();
-    private readonly PictureBox _picQr = new();
-    private readonly Label _lblTransferInfo = new();
-
+    private readonly AppSettings _settings = null!;
     private CancellationTokenSource? _qrCts;
 
     public PaymentMethod SelectedMethod { get; private set; } = PaymentMethod.Cash;
 
+    public PaymentDialog()
+    {
+        InitializeComponent();
+    }
+
     public PaymentDialog(decimal finalAmount, AppSettings settings, Action<PaymentMethod>? onMethodChanged = null)
+        : this()
     {
         _finalAmount = finalAmount;
         _settings = settings;
 
-        Text = "Thanh toán đơn hàng";
-        StartPosition = FormStartPosition.CenterParent;
-        FormBorderStyle = FormBorderStyle.FixedDialog;
-        MaximizeBox = false;
-        MinimizeBox = false;
-        ClientSize = new Size(490, 420);
-        BackColor = CoffeeTheme.Surface;
-        Font = CoffeeTheme.BodyFont;
+        _lblTotal.Text = $"TỔNG CẦN THANH TOÁN: {FormatHelper.Currency(_finalAmount)}";
 
-        var lblTotal = new Label
-        {
-            Text = $"TỔNG CẦN THANH TOÁN: {FormatHelper.Currency(_finalAmount)}",
-            Font = new Font("Segoe UI", 14F, FontStyle.Bold),
-            ForeColor = CoffeeTheme.DangerRed,
-            BackColor = CoffeeTheme.Cream,
-            TextAlign = ContentAlignment.MiddleCenter,
-            Dock = DockStyle.Top,
-            Height = 56
-        };
-
-        var methodBox = new FlowLayoutPanel
-        {
-            Location = new Point(24, 70),
-            Size = new Size(442, 38),
-            FlowDirection = FlowDirection.LeftToRight
-        };
-
-        _rbCash.Text = "Tiền mặt";
-        _rbCash.Font = CoffeeTheme.BodyBoldFont;
-        _rbCash.AutoSize = true;
-        _rbCash.Checked = true;
-        _rbCash.Margin = new Padding(0, 6, 30, 0);
-
-        _rbTransfer.Text = "Chuyển khoản QR";
-        _rbTransfer.Font = CoffeeTheme.BodyBoldFont;
-        _rbTransfer.AutoSize = true;
-        _rbTransfer.Margin = new Padding(0, 6, 0, 0);
+        CoffeeTheme.ApplySubtleBorder(_cashPanel);
+        CoffeeTheme.ApplySubtleBorder(_transferPanel);
+        CoffeeTheme.ApplySubtleBorder(_picQr);
 
         _rbCash.CheckedChanged += (_, _) =>
         {
@@ -94,90 +58,29 @@ public class PaymentDialog : Form
             }
         };
 
-        methodBox.Controls.AddRange(new Control[] { _rbCash, _rbTransfer });
-
-        // Cash panel
-        _cashPanel.Location = new Point(24, 116);
-        _cashPanel.Size = new Size(442, 224);
-        _cashPanel.BorderStyle = BorderStyle.None;
-        _cashPanel.BackColor = CoffeeTheme.Surface;
-        _cashPanel.Padding = new Padding(14);
-        CoffeeTheme.ApplySubtleBorder(_cashPanel);
-
-        var lblRec = new Label
-        {
-            Text = "Tiền khách đưa (VNĐ):",
-            Font = CoffeeTheme.BodyBoldFont,
-            Location = new Point(14, 14),
-            Size = new Size(410, 22)
-        };
-
-        _numReceived.Location = new Point(14, 40);
-        _numReceived.Size = new Size(410, 34);
-        _numReceived.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
-        _numReceived.Maximum = 1_000_000_000m;
-        _numReceived.ThousandsSeparator = true;
         _numReceived.Value = Math.Clamp(_finalAmount, _numReceived.Minimum, _numReceived.Maximum);
         _numReceived.ValueChanged += (_, _) => UpdateChange();
         _numReceived.TextChanged += (_, _) => UpdateChange();
         _numReceived.KeyUp += (_, _) => UpdateChange();
 
-        var quickFlow = new FlowLayoutPanel
-        {
-            Location = new Point(12, 86),
-            Size = new Size(416, 44)
-        };
         foreach (var amt in new[] { _finalAmount, 50000m, 100000m, 200000m, 500000m }.Distinct())
         {
             var btnQ = CoffeeTheme.CreateSecondaryButton(amt == _finalAmount ? "Vừa đủ" : $"{amt / 1000:N0}k", 74, 32);
             btnQ.Margin = new Padding(2);
             btnQ.Click += (_, _) => _numReceived.Value = Math.Clamp(amt, _numReceived.Minimum, _numReceived.Maximum);
-            quickFlow.Controls.Add(btnQ);
+            _quickFlow.Controls.Add(btnQ);
         }
 
-        _lblChange.Location = new Point(14, 148);
-        _lblChange.Size = new Size(410, 36);
-        _lblChange.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
         UpdateChange();
-
-        _cashPanel.Controls.AddRange(new Control[] { lblRec, _numReceived, quickFlow, _lblChange });
-
-        // Transfer panel with VietQR + Bank Info fallback
-        _transferPanel.Location = new Point(24, 116);
-        _transferPanel.Size = new Size(442, 224);
-        _transferPanel.BorderStyle = BorderStyle.None;
-        _transferPanel.BackColor = CoffeeTheme.Surface;
-        _transferPanel.Visible = false;
-        _transferPanel.Padding = new Padding(12);
-        CoffeeTheme.ApplySubtleBorder(_transferPanel);
-
-        _picQr.Location = new Point(12, 16);
-        _picQr.Size = new Size(184, 192);
-        _picQr.SizeMode = PictureBoxSizeMode.Zoom;
-        _picQr.BackColor = CoffeeTheme.Cream;
-        _picQr.BorderStyle = BorderStyle.None;
-        CoffeeTheme.ApplySubtleBorder(_picQr);
-
-        _lblTransferInfo.Location = new Point(208, 18);
-        _lblTransferInfo.Size = new Size(222, 190);
-        _lblTransferInfo.Font = CoffeeTheme.BodyFont;
-        _lblTransferInfo.TextAlign = ContentAlignment.MiddleLeft;
         _lblTransferInfo.Text = FormatTransferDetails("Đang tải mã VietQR...");
 
-        _transferPanel.Controls.Add(_picQr);
-        _transferPanel.Controls.Add(_lblTransferInfo);
-
-        var btnCancel = CoffeeTheme.CreateSecondaryButton("Đóng", 120, 40);
-        btnCancel.Location = new Point(186, 360);
-        btnCancel.Click += (_, _) =>
+        _btnCancel.Click += (_, _) =>
         {
             DialogResult = DialogResult.Cancel;
             Close();
         };
 
-        var btnPay = CoffeeTheme.CreateSuccessButton("Xác nhận thanh toán", 152, 40);
-        btnPay.Location = new Point(314, 360);
-        btnPay.Click += (_, _) =>
+        _btnPay.Click += (_, _) =>
         {
             if (SelectedMethod == PaymentMethod.Cash &&
                 (!TryParseLiveNumericText(_numReceived.Text, out var received) || received < _finalAmount))
@@ -188,9 +91,6 @@ public class PaymentDialog : Form
             DialogResult = DialogResult.OK;
             Close();
         };
-
-        Controls.AddRange(new Control[] { methodBox, _cashPanel, _transferPanel, btnCancel, btnPay, lblTotal });
-        AcceptButton = btnPay;
     }
 
     private string FormatTransferDetails(string statusLine) =>
@@ -321,18 +221,14 @@ public class PaymentDialog : Form
         }
     }
 
-    protected override void Dispose(bool disposing)
+    partial void DisposeCustomResources()
     {
-        if (disposing)
+        CancelQrLoad();
+        if (_picQr.Image is not null)
         {
-            CancelQrLoad();
-            if (_picQr.Image is not null)
-            {
-                var img = _picQr.Image;
-                _picQr.Image = null;
-                img.Dispose();
-            }
+            var img = _picQr.Image;
+            _picQr.Image = null;
+            img.Dispose();
         }
-        base.Dispose(disposing);
     }
 }

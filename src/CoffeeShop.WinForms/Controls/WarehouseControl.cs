@@ -8,131 +8,43 @@ using CoffeeShop.WinForms.Theme;
 
 namespace CoffeeShop.WinForms.Controls;
 
-public class WarehouseControl : UserControl
+public partial class WarehouseControl : UserControl
 {
-    private readonly IInventoryService _inventoryService;
-    private readonly IUserScheduleService _userService;
-    private readonly ICsvExportService _csvExportService;
-    private readonly AppSession _appSession;
-
-    private readonly TextBox _txtSearch = new();
-    private readonly CheckBox _chkLowStockOnly = new();
-    private readonly DataGridView _stockGrid = new();
-
-    private readonly DateTimePicker _dtStart = new();
-    private readonly DateTimePicker _dtEnd = new();
-    private readonly ComboBox _cboFilterIng = new();
-    private readonly ComboBox _cboFilterType = new();
-    private readonly DataGridView _logGrid = new();
+    private readonly IInventoryService _inventoryService = null!;
+    private readonly IUserScheduleService _userService = null!;
+    private readonly ICsvExportService _csvExportService = null!;
+    private readonly AppSession _appSession = null!;
 
     private List<IngredientDto> _ingredients = new();
     private List<InventoryTransactionDto> _logs = new();
+
+    public WarehouseControl()
+    {
+        InitializeComponent();
+    }
 
     public WarehouseControl(
         IInventoryService inventoryService,
         IUserScheduleService userService,
         ICsvExportService csvExportService,
         AppSession appSession)
+        : this()
     {
         _inventoryService = inventoryService;
         _userService = userService;
         _csvExportService = csvExportService;
         _appSession = appSession;
 
-        Dock = DockStyle.Fill;
-        BackColor = CoffeeTheme.Cream;
-        Padding = new Padding(16);
+        CoffeeTheme.ApplySubtleBorder(_stockBar);
+        CoffeeTheme.ApplySubtleBorder(_stockGridCard);
+        CoffeeTheme.ApplySubtleBorder(_logBar);
+        CoffeeTheme.ApplySubtleBorder(_logGridCard);
+        CoffeeTheme.EnableDoubleBuffering(_stockGrid);
+        CoffeeTheme.EnableDoubleBuffering(_logGrid);
 
-        var tabs = new TabControl { Dock = DockStyle.Fill, Font = CoffeeTheme.BodyBoldFont };
-        var tabStock = new TabPage("Tồn kho") { BackColor = CoffeeTheme.Cream, Padding = new Padding(8) };
-        var tabLogs = new TabPage("Lịch sử kho") { BackColor = CoffeeTheme.Cream, Padding = new Padding(8) };
-
-        BuildStockTab(tabStock);
-        BuildLogsTab(tabLogs);
-
-        tabs.TabPages.Add(tabStock);
-        tabs.TabPages.Add(tabLogs);
-        tabs.SelectedIndexChanged += async (_, _) =>
-        {
-            if (tabs.SelectedIndex == 1) await LoadLogsAsync();
-        };
-
-        Controls.Add(tabs);
-    }
-
-    private void BuildStockTab(TabPage tab)
-    {
-        var bar = CoffeeTheme.CreateCardPanel(new Padding(10));
-        bar.Dock = DockStyle.Top;
-        bar.Height = 60;
-
-        var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
-        _txtSearch.Width = 200;
-        _txtSearch.PlaceholderText = "Tìm nguyên liệu...";
-        _txtSearch.TextChanged += async (_, _) => await LoadStockAsync();
-
-        _chkLowStockOnly.Text = "Chỉ hiện sắp hết";
-        _chkLowStockOnly.AutoSize = true;
-        _chkLowStockOnly.Padding = new Padding(6, 6, 10, 0);
-        _chkLowStockOnly.CheckedChanged += async (_, _) => await LoadStockAsync();
-
-        var btnAdd = CoffeeTheme.CreatePrimaryButton("+ Thêm nguyên liệu", 150, 32);
-        btnAdd.Click += async (_, _) => await OpenAddIngredientAsync();
-
-        var btnImport = CoffeeTheme.CreateSecondaryButton("Nhập kho", 100, 32);
-        btnImport.Click += async (_, _) => await OpenImportAsync();
-
-        var btnExport = CoffeeTheme.CreateSecondaryButton("Xuất kho", 100, 32);
-        btnExport.Click += async (_, _) => await OpenExportAsync();
-
-        var btnSaveMin = CoffeeTheme.CreateSecondaryButton("Lưu ngưỡng", 115, 32);
-        btnSaveMin.Click += async (_, _) => await SaveMinStocksAsync();
-
-        flow.Controls.AddRange(new Control[]
-        {
-            _txtSearch, _chkLowStockOnly, btnAdd, btnImport, btnExport, btnSaveMin
-        });
-        bar.Controls.Add(flow);
-
-        var gridCard = CoffeeTheme.CreateCardPanel();
-        gridCard.Dock = DockStyle.Fill;
-        CoffeeTheme.StyleDataGridView(_stockGrid);
-        _stockGrid.Dock = DockStyle.Fill;
-        _stockGrid.ReadOnly = false;
-
-        _stockGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Id", HeaderText = "ID", ReadOnly = true, FillWeight = 35 });
-        _stockGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Name", HeaderText = "Tên nguyên liệu", ReadOnly = true });
-        _stockGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Unit", HeaderText = "ĐVT", ReadOnly = true, FillWeight = 50 });
-        _stockGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Quantity", HeaderText = "Tồn hiện tại", ReadOnly = true, FillWeight = 75 });
-        _stockGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "MinQuantity", HeaderText = "Ngưỡng cảnh báo (Sửa được)", ReadOnly = false, FillWeight = 85 });
-        _stockGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "AvgCost", HeaderText = "Giá vốn BQ", ReadOnly = true, FillWeight = 75 });
-        _stockGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Status", HeaderText = "Trạng thái", ReadOnly = true, FillWeight = 75 });
-
-        gridCard.Controls.Add(_stockGrid);
-        tab.Controls.Add(gridCard);
-        tab.Controls.Add(bar);
-    }
-
-    private void BuildLogsTab(TabPage tab)
-    {
-        var bar = CoffeeTheme.CreateCardPanel(new Padding(10));
-        bar.Dock = DockStyle.Top;
-        bar.Height = 60;
-
-        var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
-        _dtStart.Format = DateTimePickerFormat.Short;
-        _dtStart.Width = 110;
         _dtStart.Value = DateTime.Today.AddDays(-30);
-
-        _dtEnd.Format = DateTimePickerFormat.Short;
-        _dtEnd.Width = 110;
         _dtEnd.Value = DateTime.Today;
 
-        _cboFilterIng.Width = 165;
-        _cboFilterIng.DropDownStyle = ComboBoxStyle.DropDownList;
-
-        _cboFilterType.Width = 150;
-        _cboFilterType.DropDownStyle = ComboBoxStyle.DropDownList;
         var typeItems = new List<KeyValuePair<string, InventoryTransactionType?>>
         {
             new("Tất cả loại", null),
@@ -145,42 +57,20 @@ public class WarehouseControl : UserControl
         _cboFilterType.ValueMember = "Value";
         _cboFilterType.DataSource = typeItems;
 
-        var btnSearch = CoffeeTheme.CreatePrimaryButton("Lọc lịch sử", 105, 32);
-        btnSearch.Click += async (_, _) => await LoadLogsAsync();
-
-        var btnExportCsv = CoffeeTheme.CreateSecondaryButton("Xuất CSV", 100, 32);
-        btnExportCsv.Click += (_, _) => ExportLogsCsv();
-
-        flow.Controls.AddRange(new Control[]
+        _tabs.SelectedIndexChanged += async (_, _) =>
         {
-            new Label { Text = "Từ:", AutoSize = true, Padding = new Padding(0, 8, 4, 0) },
-            _dtStart,
-            new Label { Text = "Đến:", AutoSize = true, Padding = new Padding(6, 8, 4, 0) },
-            _dtEnd,
-            _cboFilterIng,
-            _cboFilterType,
-            btnSearch,
-            btnExportCsv
-        });
-        bar.Controls.Add(flow);
+            if (_tabs.SelectedIndex == 1) await LoadLogsAsync();
+        };
 
-        var gridCard = CoffeeTheme.CreateCardPanel();
-        gridCard.Dock = DockStyle.Fill;
-        CoffeeTheme.StyleDataGridView(_logGrid);
-        _logGrid.Dock = DockStyle.Fill;
-        _logGrid.ReadOnly = true;
+        _txtSearch.TextChanged += async (_, _) => await LoadStockAsync();
+        _chkLowStockOnly.CheckedChanged += async (_, _) => await LoadStockAsync();
+        _btnAddIngredient.Click += async (_, _) => await OpenAddIngredientAsync();
+        _btnImport.Click += async (_, _) => await OpenImportAsync();
+        _btnExport.Click += async (_, _) => await OpenExportAsync();
+        _btnSaveMin.Click += async (_, _) => await SaveMinStocksAsync();
 
-        _logGrid.Columns.Add("CreatedAt", "Thời gian");
-        _logGrid.Columns.Add("Ingredient", "Nguyên liệu");
-        _logGrid.Columns.Add("Type", "Loại giao dịch");
-        _logGrid.Columns.Add("Qty", "Số lượng");
-        _logGrid.Columns.Add("TotalCost", "Chi phí / Giá trị");
-        _logGrid.Columns.Add("User", "Người thực hiện");
-        _logGrid.Columns.Add("Note", "Ghi chú");
-
-        gridCard.Controls.Add(_logGrid);
-        tab.Controls.Add(gridCard);
-        tab.Controls.Add(bar);
+        _btnSearchLogs.Click += async (_, _) => await LoadLogsAsync();
+        _btnExportLogsCsv.Click += (_, _) => ExportLogsCsv();
     }
 
     public async Task LoadAsync()

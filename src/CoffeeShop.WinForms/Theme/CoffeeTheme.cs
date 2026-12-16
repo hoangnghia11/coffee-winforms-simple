@@ -194,6 +194,14 @@ public static partial class CoffeeTheme
             Panel1MinSize = 0,
             Panel2MinSize = 0
         };
+        ConfigureSafeSplitContainer(split, initialRatio, panel1MinSize, panel2MinSize);
+        return split;
+    }
+
+    public static void ConfigureSafeSplitContainer(SplitContainer split, double initialRatio, int panel1MinSize, int panel2MinSize)
+    {
+        split.Panel1MinSize = 0;
+        split.Panel2MinSize = 0;
 
         var userAdjusted = false;
         var applying = false;
@@ -251,8 +259,6 @@ public static partial class CoffeeTheme
         };
         split.HandleCreated += (_, _) => ApplyBounds(applyRatio: true);
         split.SizeChanged += (_, _) => ApplyBounds(applyRatio: !userAdjusted);
-
-        return split;
     }
 
     public static void EnableDoubleBuffering(Control control)

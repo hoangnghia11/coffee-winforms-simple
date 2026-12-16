@@ -8,27 +8,16 @@ using CoffeeShop.WinForms.Theme;
 
 namespace CoffeeShop.WinForms.Controls;
 
-public class PosControl : UserControl
+public partial class PosControl : UserControl
 {
-    private readonly IMenuService _menuService;
-    private readonly IOrderService _orderService;
-    private readonly IVoucherService _voucherService;
-    private readonly IShiftService _shiftService;
-    private readonly AppSession _appSession;
-    private readonly AppSettings _settings;
-    private readonly Action _onShiftChanged;
+    private readonly IMenuService _menuService = null!;
+    private readonly IOrderService _orderService = null!;
+    private readonly IVoucherService _voucherService = null!;
+    private readonly IShiftService _shiftService = null!;
+    private readonly AppSession _appSession = null!;
+    private readonly AppSettings _settings = null!;
+    private readonly Action _onShiftChanged = null!;
     private readonly Func<CustomerDisplayForm?>? _getCustomerDisplay;
-
-    private readonly FlowLayoutPanel _categoryBar = new();
-    private readonly TextBox _txtSearch = new();
-    private readonly FlowLayoutPanel _productGrid = new();
-    private readonly FlowLayoutPanel _cartListPanel = new();
-    private readonly TextBox _txtVoucher = new();
-    private readonly Label _lblVoucherStatus = new();
-    private readonly Label _lblSubtotal = new();
-    private readonly Label _lblDiscount = new();
-    private readonly Label _lblFinal = new();
-    private readonly Button _btnCheckout;
 
     private List<CategoryDto> _categories = new();
     private List<ProductDto> _products = new();
@@ -52,6 +41,11 @@ public class PosControl : UserControl
     private int _loadVersion;
     private bool _isPromptingShift;
 
+    public PosControl()
+    {
+        InitializeComponent();
+    }
+
     public PosControl(
         IMenuService menuService,
         IOrderService orderService,
@@ -62,6 +56,7 @@ public class PosControl : UserControl
         Action onShiftChanged,
         Func<CustomerDisplayForm?>? getCustomerDisplay = null,
         Action? onToggleCustomerDisplay = null)
+        : this()
     {
         _menuService = menuService;
         _orderService = orderService;
@@ -72,126 +67,30 @@ public class PosControl : UserControl
         _onShiftChanged = onShiftChanged;
         _getCustomerDisplay = getCustomerDisplay;
 
-        Dock = DockStyle.Fill;
-        BackColor = CoffeeTheme.Cream;
-        Padding = new Padding(12);
         CoffeeTheme.EnableDoubleBuffering(this);
         CoffeeTheme.EnableDoubleBuffering(_categoryBar);
         CoffeeTheme.EnableDoubleBuffering(_productGrid);
         CoffeeTheme.EnableDoubleBuffering(_cartListPanel);
+        CoffeeTheme.ConfigureSafeSplitContainer(_split, 0.62, 360, 360);
+        CoffeeTheme.ApplySubtleBorder(_rightPanel);
 
-        var split = CoffeeTheme.CreateSafeSplitContainer(0.62, 360, 360);
-
-        // LEFT: Categories + Search + Product Cards
-        var leftPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 0, 8, 0) };
-
-        var filterBar = new Panel { Dock = DockStyle.Top, Height = 86 };
-        _categoryBar.Dock = DockStyle.Top;
-        _categoryBar.Height = 44;
-        _categoryBar.WrapContents = false;
-        _categoryBar.AutoScroll = true;
-
-        var searchRow = new Panel { Dock = DockStyle.Bottom, Height = 36 };
-        _txtSearch.Dock = DockStyle.Fill;
-        _txtSearch.PlaceholderText = "Tìm nhanh tên món...";
-        _txtSearch.Font = new Font("Segoe UI", 10.5F);
         _txtSearch.TextChanged += (_, _) => ApplyProductFilter();
 
-        searchRow.Controls.Add(_txtSearch);
         if (onToggleCustomerDisplay is null)
         {
-            var btnCustScreen = CoffeeTheme.CreateSecondaryButton("Màn hình khách", 136, 32);
-            btnCustScreen.Dock = DockStyle.Right;
-            btnCustScreen.Click += (_, _) => ToggleCustomerDisplay();
-            searchRow.Controls.Add(btnCustScreen);
+            _btnCustScreen.Click += (_, _) => ToggleCustomerDisplay();
         }
-        filterBar.Controls.Add(searchRow);
-        filterBar.Controls.Add(_categoryBar);
-
-        _productGrid.Dock = DockStyle.Fill;
-        _productGrid.AutoScroll = true;
-        _productGrid.Padding = new Padding(2);
-
-        leftPanel.Controls.Add(_productGrid);
-        leftPanel.Controls.Add(filterBar);
-        split.Panel1.Controls.Add(leftPanel);
-
-        // RIGHT: Inline Cart + Voucher + Totals + Checkout
-        var rightPanel = CoffeeTheme.CreateCardPanel(new Padding(12));
-        rightPanel.Dock = DockStyle.Fill;
-
-        var cartHeaderRow = new Panel { Dock = DockStyle.Top, Height = 36 };
-        var lblCartTitle = new Label
+        else
         {
-            Text = "GIỎ HÀNG HIỆN TẠI",
-            Font = CoffeeTheme.SectionFont,
-            ForeColor = CoffeeTheme.Espresso,
-            Dock = DockStyle.Fill,
-            TextAlign = ContentAlignment.MiddleLeft
-        };
-        var btnClearAll = CoffeeTheme.CreateSecondaryButton("Xóa hết", 84, 28);
-        btnClearAll.Dock = DockStyle.Right;
-        btnClearAll.Click += (_, _) => ClearCart();
-        cartHeaderRow.Controls.Add(lblCartTitle);
-        cartHeaderRow.Controls.Add(btnClearAll);
+            _searchRow.Controls.Remove(_btnCustScreen);
+            _btnCustScreen.Dispose();
+        }
 
-        _cartListPanel.Dock = DockStyle.Fill;
-        _cartListPanel.FlowDirection = FlowDirection.TopDown;
-        _cartListPanel.WrapContents = false;
-        _cartListPanel.AutoScroll = true;
-        _cartListPanel.BackColor = CoffeeTheme.Cream;
-        _cartListPanel.Padding = new Padding(6);
+        _btnClearAll.Click += (_, _) => ClearCart();
         _cartListPanel.SizeChanged += (_, _) => ResizeCartRowWidths();
-
-        var footer = new Panel { Dock = DockStyle.Bottom, Height = 216, Padding = new Padding(0, 8, 0, 0) };
-
-        var voucherRow = new Panel { Dock = DockStyle.Top, Height = 34 };
-        _txtVoucher.Dock = DockStyle.Fill;
-        _txtVoucher.CharacterCasing = CharacterCasing.Upper;
-        _txtVoucher.PlaceholderText = "Mã giảm giá (VD: WELCOME, VIP20...)";
-        var btnApplyVoucher = CoffeeTheme.CreatePrimaryButton("Áp dụng", 90, 30);
-        btnApplyVoucher.Dock = DockStyle.Right;
-        btnApplyVoucher.Click += async (_, _) => await ApplyVoucherAsync();
-        voucherRow.Controls.Add(_txtVoucher);
-        voucherRow.Controls.Add(btnApplyVoucher);
-
-        _lblVoucherStatus.Dock = DockStyle.Top;
-        _lblVoucherStatus.Height = 22;
-        _lblVoucherStatus.Font = CoffeeTheme.SmallFont;
-        _lblVoucherStatus.ForeColor = CoffeeTheme.AccentGreen;
-
-        _lblSubtotal.Dock = DockStyle.Top;
-        _lblSubtotal.Height = 24;
-        _lblSubtotal.Font = CoffeeTheme.BodyFont;
-
-        _lblDiscount.Dock = DockStyle.Top;
-        _lblDiscount.Height = 24;
-        _lblDiscount.Font = CoffeeTheme.BodyBoldFont;
-        _lblDiscount.ForeColor = CoffeeTheme.AccentGreen;
-
-        _lblFinal.Dock = DockStyle.Top;
-        _lblFinal.Height = 36;
-        _lblFinal.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
-        _lblFinal.ForeColor = CoffeeTheme.DangerRed;
-
-        _btnCheckout = CoffeeTheme.CreateSuccessButton("THANH TOÁN ĐƠN", 300, 44);
-        _btnCheckout.Dock = DockStyle.Bottom;
-        _btnCheckout.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+        _btnApplyVoucher.Click += async (_, _) => await ApplyVoucherAsync();
         _btnCheckout.Click += async (_, _) => await CheckoutAsync();
 
-        footer.Controls.Add(_btnCheckout);
-        footer.Controls.Add(_lblFinal);
-        footer.Controls.Add(_lblDiscount);
-        footer.Controls.Add(_lblSubtotal);
-        footer.Controls.Add(_lblVoucherStatus);
-        footer.Controls.Add(voucherRow);
-
-        rightPanel.Controls.Add(_cartListPanel);
-        rightPanel.Controls.Add(footer);
-        rightPanel.Controls.Add(cartHeaderRow);
-        split.Panel2.Controls.Add(rightPanel);
-
-        Controls.Add(split);
         RefreshCartView();
     }
 
@@ -960,16 +859,16 @@ public class PosControl : UserControl
         cust.UpdateCart(items, subtotal, discount, final);
     }
 
-    protected override void Dispose(bool disposing)
+    partial void DisposeCustomResources()
     {
-        if (disposing)
+        if (_localCustomerDisplay is { IsDisposed: false })
         {
-            if (_localCustomerDisplay is { IsDisposed: false })
-            {
-                _localCustomerDisplay.Close();
-                _localCustomerDisplay.Dispose();
-            }
+            _localCustomerDisplay.Close();
+            _localCustomerDisplay.Dispose();
+        }
 
+        if (_productGrid is not null && !_productGrid.IsDisposed)
+        {
             foreach (Control c in _productGrid.Controls)
             {
                 foreach (Control child in c.Controls)
@@ -983,6 +882,5 @@ public class PosControl : UserControl
                 }
             }
         }
-        base.Dispose(disposing);
     }
 }

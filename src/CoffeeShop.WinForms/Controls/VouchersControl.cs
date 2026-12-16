@@ -6,52 +6,28 @@ using CoffeeShop.WinForms.Theme;
 
 namespace CoffeeShop.WinForms.Controls;
 
-public class VouchersControl : UserControl
+public partial class VouchersControl : UserControl
 {
-    private readonly IVoucherService _voucherService;
-    private readonly DataGridView _grid = new();
+    private readonly IVoucherService _voucherService = null!;
     private List<VoucherDto> _vouchers = new();
 
+    public VouchersControl()
+    {
+        InitializeComponent();
+    }
+
     public VouchersControl(IVoucherService voucherService)
+        : this()
     {
         _voucherService = voucherService;
-        Dock = DockStyle.Fill;
-        BackColor = CoffeeTheme.Cream;
-        Padding = new Padding(16);
 
-        var topPanel = CoffeeTheme.CreateCardPanel(new Padding(10));
-        topPanel.Dock = DockStyle.Top;
-        topPanel.Height = 58;
+        CoffeeTheme.ApplySubtleBorder(_topPanel);
+        CoffeeTheme.ApplySubtleBorder(_gridCard);
+        CoffeeTheme.EnableDoubleBuffering(_grid);
 
-        var flow = new FlowLayoutPanel { Dock = DockStyle.Fill };
-        var btnAdd = CoffeeTheme.CreatePrimaryButton("+ Thêm mã", 115, 32);
-        btnAdd.Click += async (_, _) => await AddAsync();
-
-        var btnToggle = CoffeeTheme.CreateSecondaryButton("Bật / Tắt", 100, 32);
-        btnToggle.Click += async (_, _) => await ToggleSelectedAsync();
-
-        var btnDelete = CoffeeTheme.CreateDangerButton("Xóa mã", 96, 32);
-        btnDelete.Click += async (_, _) => await DeleteSelectedAsync();
-
-        flow.Controls.AddRange(new Control[] { btnAdd, btnToggle, btnDelete });
-        topPanel.Controls.Add(flow);
-
-        var gridCard = CoffeeTheme.CreateCardPanel();
-        gridCard.Dock = DockStyle.Fill;
-        CoffeeTheme.StyleDataGridView(_grid);
-        _grid.Dock = DockStyle.Fill;
-        _grid.ReadOnly = true;
-
-        _grid.Columns.Add("Code", "Mã Voucher");
-        _grid.Columns.Add("Discount", "Giảm (%)");
-        _grid.Columns.Add("MinOrder", "Đơn tối thiểu");
-        _grid.Columns.Add("ExpiresAt", "Hạn sử dụng");
-        _grid.Columns.Add("Status", "Trạng thái");
-        _grid.Columns.Add("Description", "Mô tả");
-
-        gridCard.Controls.Add(_grid);
-        Controls.Add(gridCard);
-        Controls.Add(topPanel);
+        _btnAdd.Click += async (_, _) => await AddAsync();
+        _btnToggle.Click += async (_, _) => await ToggleSelectedAsync();
+        _btnDelete.Click += async (_, _) => await DeleteSelectedAsync();
     }
 
     public async Task LoadAsync()

@@ -4,40 +4,33 @@ using CoffeeShop.WinForms.Theme;
 
 namespace CoffeeShop.WinForms.Forms;
 
-public record CustomerDisplayItem(string Name, int Quantity, decimal UnitPrice, string? Note, string? ImagePath = null)
+public partial class CustomerDisplayForm : Form
 {
-    public decimal LineTotal => UnitPrice * Quantity;
-}
-
-public class CustomerDisplayForm : Form
-{
-    private readonly AppSettings _settings;
-    private readonly PictureBox _picLogo = new();
-    private readonly PictureBox _picQr = new();
-    private readonly Label _lblStateTitle = new();
-    private readonly Label _lblStateDetail = new();
-    private readonly FlowLayoutPanel _cartBody = new();
-    private readonly Label _lblSubtotal = new();
-    private readonly Label _lblDiscount = new();
-    private readonly Label _lblTotal = new();
-    private readonly System.Windows.Forms.Timer _successResetTimer = new() { Interval = 5000 };
+    private readonly AppSettings _settings = null!;
 
     private CancellationTokenSource? _qrCts;
     private IReadOnlyList<CustomerDisplayItem> _currentItems = Array.Empty<CustomerDisplayItem>();
     private bool _isFullscreen;
 
+    public CustomerDisplayForm()
+    {
+        InitializeComponent();
+    }
+
     public CustomerDisplayForm(AppSettings settings)
+        : this()
     {
         _settings = settings;
 
         Text = $"Màn hình Khách hàng | {_settings.StoreName}";
         Size = new Size(960, 620);
-        MinimumSize = new Size(760, 480);
-        StartPosition = FormStartPosition.CenterScreen;
-        BackColor = CoffeeTheme.Cream;
-        Font = CoffeeTheme.BodyFont;
-        KeyPreview = true;
         CoffeeTheme.EnableDoubleBuffering(this);
+        CoffeeTheme.EnableDoubleBuffering(_leftPanel);
+        CoffeeTheme.EnableDoubleBuffering(_rightPanel);
+        CoffeeTheme.EnableDoubleBuffering(_cartBody);
+        CoffeeTheme.ConfigureSafeSplitContainer(_split, 0.55, 280, 280);
+
+        _picLogo.Image = ImageHelper.LoadLogo(120);
 
         KeyDown += (_, e) =>
         {
@@ -63,96 +56,8 @@ public class CustomerDisplayForm : Form
             }
         };
 
-        var split = CoffeeTheme.CreateSafeSplitContainer(0.55, 280, 280);
-
-        // Left welcome / VietQR / success panel
-        var leftPanel = new Panel { Dock = DockStyle.Fill, BackColor = CoffeeTheme.Surface, Padding = new Padding(24) };
-        CoffeeTheme.EnableDoubleBuffering(leftPanel);
-
-        _picLogo.Size = new Size(120, 120);
-        _picLogo.SizeMode = PictureBoxSizeMode.Zoom;
-        _picLogo.Image = ImageHelper.LoadLogo(120);
-        _picLogo.Dock = DockStyle.Top;
-
-        _lblStateTitle.Dock = DockStyle.Top;
-        _lblStateTitle.Height = 56;
-        _lblStateTitle.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
-        _lblStateTitle.ForeColor = CoffeeTheme.Espresso;
-        _lblStateTitle.TextAlign = ContentAlignment.MiddleCenter;
-
-        _picQr.Dock = DockStyle.Top;
-        _picQr.Height = 250;
-        _picQr.SizeMode = PictureBoxSizeMode.Zoom;
-        _picQr.Visible = false;
-        _picQr.Padding = new Padding(8);
-
-        _lblStateDetail.Dock = DockStyle.Fill;
-        _lblStateDetail.Font = new Font("Segoe UI", 12F);
-        _lblStateDetail.ForeColor = CoffeeTheme.TextMuted;
-        _lblStateDetail.TextAlign = ContentAlignment.TopCenter;
-
-        leftPanel.Controls.Add(_lblStateDetail);
-        leftPanel.Controls.Add(_picQr);
-        leftPanel.Controls.Add(_lblStateTitle);
-        leftPanel.Controls.Add(_picLogo);
-        split.Panel1.Controls.Add(leftPanel);
-
-        // Right cart panel
-        var rightPanel = new Panel { Dock = DockStyle.Fill, BackColor = CoffeeTheme.Surface };
-        CoffeeTheme.EnableDoubleBuffering(rightPanel);
-
-        var header = new Label
-        {
-            Text = "  THÔNG TIN ĐƠN HÀNG (F11: Toàn màn hình)",
-            Dock = DockStyle.Top,
-            Height = 46,
-            BackColor = CoffeeTheme.Espresso,
-            ForeColor = Color.White,
-            Font = CoffeeTheme.SectionFont,
-            TextAlign = ContentAlignment.MiddleLeft
-        };
-
-        _cartBody.Dock = DockStyle.Fill;
-        _cartBody.FlowDirection = FlowDirection.TopDown;
-        _cartBody.WrapContents = false;
-        _cartBody.AutoScroll = true;
-        _cartBody.BackColor = CoffeeTheme.Surface;
-        _cartBody.Padding = new Padding(8);
-        CoffeeTheme.EnableDoubleBuffering(_cartBody);
         _cartBody.SizeChanged += (_, _) => ResizeCartRowWidths();
 
-        var footer = new Panel
-        {
-            Dock = DockStyle.Bottom,
-            Height = 120,
-            BackColor = CoffeeTheme.Cream,
-            Padding = new Padding(14)
-        };
-
-        _lblSubtotal.Dock = DockStyle.Top;
-        _lblSubtotal.Height = 24;
-        _lblSubtotal.Font = CoffeeTheme.BodyFont;
-
-        _lblDiscount.Dock = DockStyle.Top;
-        _lblDiscount.Height = 24;
-        _lblDiscount.ForeColor = CoffeeTheme.AccentGreen;
-        _lblDiscount.Font = CoffeeTheme.BodyBoldFont;
-
-        _lblTotal.Dock = DockStyle.Fill;
-        _lblTotal.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
-        _lblTotal.ForeColor = CoffeeTheme.DangerRed;
-        _lblTotal.TextAlign = ContentAlignment.MiddleLeft;
-
-        footer.Controls.Add(_lblTotal);
-        footer.Controls.Add(_lblDiscount);
-        footer.Controls.Add(_lblSubtotal);
-
-        rightPanel.Controls.Add(_cartBody);
-        rightPanel.Controls.Add(footer);
-        rightPanel.Controls.Add(header);
-        split.Panel2.Controls.Add(rightPanel);
-
-        Controls.Add(split);
         ShowWelcome();
         UpdateCart(Array.Empty<CustomerDisplayItem>(), 0m, 0m, 0m);
     }
@@ -465,22 +370,22 @@ public class CustomerDisplayForm : Form
         }
     }
 
-    protected override void Dispose(bool disposing)
+    partial void DisposeCustomResources()
     {
-        if (disposing)
+        _successResetTimer.Stop();
+        CancelQrLoad();
+        ClearQrImage();
+        if (_picLogo.Image is not null)
         {
-            _successResetTimer.Stop();
-            _successResetTimer.Dispose();
-            CancelQrLoad();
-            ClearQrImage();
-            if (_picLogo.Image is not null)
-            {
-                var logo = _picLogo.Image;
-                _picLogo.Image = null;
-                logo.Dispose();
-            }
-            DisposeCartControls();
+            var logo = _picLogo.Image;
+            _picLogo.Image = null;
+            logo.Dispose();
         }
-        base.Dispose(disposing);
+        DisposeCartControls();
     }
+}
+
+public record CustomerDisplayItem(string Name, int Quantity, decimal UnitPrice, string? Note, string? ImagePath = null)
+{
+    public decimal LineTotal => UnitPrice * Quantity;
 }

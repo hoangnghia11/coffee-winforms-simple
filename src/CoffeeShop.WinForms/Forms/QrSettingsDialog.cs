@@ -4,17 +4,10 @@ using CoffeeShop.WinForms.Theme;
 
 namespace CoffeeShop.WinForms.Forms;
 
-public class QrSettingsDialog : Form
+public partial class QrSettingsDialog : Form
 {
-    private readonly AppSettings _settings;
+    private readonly AppSettings _settings = null!;
     private readonly string? _configPath;
-
-    private readonly ComboBox _cboBankCode = new();
-    private readonly TextBox _txtAccountNo = new();
-    private readonly TextBox _txtAccountName = new();
-    private readonly TextBox _txtCustomQrPath = new();
-    private readonly PictureBox _picPreview = new();
-    private readonly Label _lblStatus = new();
     private CancellationTokenSource? _previewCts;
 
     private static readonly string[] CommonBanks =
@@ -22,70 +15,26 @@ public class QrSettingsDialog : Form
         "MB", "VCB", "TCB", "ACB", "BIDV", "ICB", "VPB", "TPB", "VIB", "MSB", "OCB", "SHB", "AGRIBANK", "SACOMBANK"
     ];
 
+    public QrSettingsDialog()
+    {
+        InitializeComponent();
+    }
+
     public QrSettingsDialog(AppSettings settings, string? configPath = null)
+        : this()
     {
         _settings = settings;
         _configPath = configPath;
 
-        Text = "Cài đặt mã QR chuyển khoản";
-        StartPosition = FormStartPosition.CenterParent;
-        FormBorderStyle = FormBorderStyle.FixedDialog;
-        MaximizeBox = false;
-        MinimizeBox = false;
-        ClientSize = new Size(640, 390);
-        BackColor = CoffeeTheme.Surface;
-        Font = CoffeeTheme.BodyFont;
+        CoffeeTheme.ApplySubtleBorder(_previewFrame);
 
-        var lblBank = new Label
-        {
-            Text = "Ngân hàng (mã VietQR):",
-            Font = CoffeeTheme.BodyBoldFont,
-            Location = new Point(24, 22),
-            Size = new Size(340, 20)
-        };
-        _cboBankCode.Location = new Point(24, 46);
-        _cboBankCode.Size = new Size(340, 28);
-        _cboBankCode.DropDownStyle = ComboBoxStyle.DropDown;
         _cboBankCode.Items.AddRange(CommonBanks);
         _cboBankCode.Text = _settings.BankCode;
-
-        var lblAccNo = new Label
-        {
-            Text = "Số tài khoản:",
-            Font = CoffeeTheme.BodyBoldFont,
-            Location = new Point(24, 86),
-            Size = new Size(340, 20)
-        };
-        _txtAccountNo.Location = new Point(24, 110);
-        _txtAccountNo.Size = new Size(340, 28);
         _txtAccountNo.Text = _settings.BankAccountNo;
-
-        var lblAccName = new Label
-        {
-            Text = "Tên chủ tài khoản:",
-            Font = CoffeeTheme.BodyBoldFont,
-            Location = new Point(24, 150),
-            Size = new Size(340, 20)
-        };
-        _txtAccountName.Location = new Point(24, 174);
-        _txtAccountName.Size = new Size(340, 28);
         _txtAccountName.Text = _settings.BankAccountName;
-
-        var lblCustomQr = new Label
-        {
-            Text = "Ảnh QR riêng (tùy chọn — trống = dùng VietQR):",
-            Font = CoffeeTheme.BodyBoldFont,
-            Location = new Point(24, 214),
-            Size = new Size(340, 20)
-        };
-        _txtCustomQrPath.Location = new Point(24, 238);
-        _txtCustomQrPath.Size = new Size(340, 28);
-        _txtCustomQrPath.ReadOnly = true;
         _txtCustomQrPath.Text = _settings.CustomQrImagePath ?? string.Empty;
 
-        var btnChooseImg = CoffeeTheme.CreateSecondaryButton("Chọn ảnh QR...", 128, 32);
-        btnChooseImg.Location = new Point(24, 274);
-        btnChooseImg.Click += async (_, _) =>
+        _btnChooseImg.Click += async (_, _) =>
         {
             try
             {
@@ -98,9 +47,7 @@ public class QrSettingsDialog : Form
             }
         };
 
-        var btnClearImg = CoffeeTheme.CreateSecondaryButton("Dùng VietQR", 112, 32);
-        btnClearImg.Location = new Point(160, 274);
-        btnClearImg.Click += async (_, _) =>
+        _btnClearImg.Click += async (_, _) =>
         {
             try
             {
@@ -114,9 +61,7 @@ public class QrSettingsDialog : Form
             }
         };
 
-        var btnRefreshPreview = CoffeeTheme.CreateSecondaryButton("Xem trước", 86, 32);
-        btnRefreshPreview.Location = new Point(278, 274);
-        btnRefreshPreview.Click += async (_, _) =>
+        _btnRefreshPreview.Click += async (_, _) =>
         {
             try
             {
@@ -129,52 +74,14 @@ public class QrSettingsDialog : Form
             }
         };
 
-        // Right preview panel
-        var previewFrame = new Panel
-        {
-            Location = new Point(392, 24),
-            Size = new Size(224, 248),
-            BackColor = CoffeeTheme.Cream,
-            Padding = new Padding(8)
-        };
-        CoffeeTheme.ApplySubtleBorder(previewFrame);
-
-        _picPreview.Dock = DockStyle.Fill;
-        _picPreview.SizeMode = PictureBoxSizeMode.Zoom;
-        _picPreview.BackColor = CoffeeTheme.Cream;
-        previewFrame.Controls.Add(_picPreview);
-
-        _lblStatus.Location = new Point(392, 278);
-        _lblStatus.Size = new Size(224, 44);
-        _lblStatus.Font = CoffeeTheme.SmallFont;
-        _lblStatus.ForeColor = CoffeeTheme.TextMuted;
-        _lblStatus.TextAlign = ContentAlignment.TopCenter;
-
-        // Bottom actions
-        var btnCancel = CoffeeTheme.CreateSecondaryButton("Hủy", 100, 38);
-        btnCancel.Location = new Point(392, 330);
-        btnCancel.Click += (_, _) =>
+        _btnCancel.Click += (_, _) =>
         {
             DialogResult = DialogResult.Cancel;
             Close();
         };
 
-        var btnSave = CoffeeTheme.CreatePrimaryButton("Lưu cấu hình", 116, 38);
-        btnSave.Location = new Point(500, 330);
-        btnSave.Click += (_, _) => SaveSettings();
+        _btnSave.Click += (_, _) => SaveSettings();
 
-        Controls.AddRange(new Control[]
-        {
-            lblBank, _cboBankCode,
-            lblAccNo, _txtAccountNo,
-            lblAccName, _txtAccountName,
-            lblCustomQr, _txtCustomQrPath,
-            btnChooseImg, btnClearImg, btnRefreshPreview,
-            previewFrame, _lblStatus,
-            btnCancel, btnSave
-        });
-
-        AcceptButton = btnSave;
         Shown += async (_, _) =>
         {
             try
@@ -305,15 +212,11 @@ public class QrSettingsDialog : Form
         _previewCts = null;
     }
 
-    protected override void Dispose(bool disposing)
+    partial void DisposeCustomResources()
     {
-        if (disposing)
-        {
-            CancelPreview();
-            var old = _picPreview.Image;
-            _picPreview.Image = null;
-            old?.Dispose();
-        }
-        base.Dispose(disposing);
+        CancelPreview();
+        var old = _picPreview.Image;
+        _picPreview.Image = null;
+        old?.Dispose();
     }
 }

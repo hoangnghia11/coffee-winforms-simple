@@ -6,89 +6,55 @@ using CoffeeShop.WinForms.Theme;
 
 namespace CoffeeShop.WinForms.Controls;
 
-public class MenuManagementControl : UserControl
+public partial class MenuManagementControl : UserControl
 {
-    private readonly IMenuService _menuService;
-    private readonly IInventoryService _inventoryService;
-
-    private readonly ComboBox _cboCategory = new();
-    private readonly TextBox _txtSearch = new();
-    private readonly DataGridView _grid = new();
+    private readonly IMenuService _menuService = null!;
+    private readonly IInventoryService _inventoryService = null!;
 
     private List<CategoryDto> _categories = new();
     private List<ProductDto> _products = new();
     private bool _isLoading;
 
+    public MenuManagementControl()
+    {
+        InitializeComponent();
+    }
+
     public MenuManagementControl(IMenuService menuService, IInventoryService inventoryService)
+        : this()
     {
         _menuService = menuService;
         _inventoryService = inventoryService;
 
-        Dock = DockStyle.Fill;
-        BackColor = CoffeeTheme.Cream;
-        Padding = new Padding(16);
+        CoffeeTheme.ApplySubtleBorder(_topPanel);
+        CoffeeTheme.ApplySubtleBorder(_gridCard);
+        CoffeeTheme.EnableDoubleBuffering(_grid);
 
-        var topPanel = CoffeeTheme.CreateCardPanel(new Padding(12));
-        topPanel.Dock = DockStyle.Top;
-        topPanel.Height = 62;
-
-        var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
-        _cboCategory.Width = 170;
-        _cboCategory.DropDownStyle = ComboBoxStyle.DropDownList;
         _cboCategory.SelectedIndexChanged += async (_, _) =>
         {
             if (_isLoading) return;
             await RefreshProductsAsync();
         };
 
-        _txtSearch.Width = 220;
-        _txtSearch.PlaceholderText = "Tìm tên món...";
         _txtSearch.TextChanged += async (_, _) =>
         {
             if (_isLoading) return;
             await RefreshProductsAsync();
         };
 
-        var btnAdd = CoffeeTheme.CreatePrimaryButton("+ Thêm món", 125, 32);
-        btnAdd.Click += async (_, _) => await OpenEditorAsync(null);
-
-        var btnEdit = CoffeeTheme.CreateSecondaryButton("Sửa món", 100, 32);
-        btnEdit.Click += async (_, _) =>
+        _btnAdd.Click += async (_, _) => await OpenEditorAsync(null);
+        _btnEdit.Click += async (_, _) =>
         {
             var p = GetSelectedProduct();
             if (p is not null) await OpenEditorAsync(p);
         };
+        _btnDelete.Click += async (_, _) => await DeleteSelectedAsync();
 
-        var btnDelete = CoffeeTheme.CreateDangerButton("Xóa món", 96, 32);
-        btnDelete.Click += async (_, _) => await DeleteSelectedAsync();
-
-        flow.Controls.AddRange(new Control[] { _cboCategory, _txtSearch, btnAdd, btnEdit, btnDelete });
-        topPanel.Controls.Add(flow);
-
-        var gridCard = CoffeeTheme.CreateCardPanel();
-        gridCard.Dock = DockStyle.Fill;
-        _grid.Dock = DockStyle.Fill;
-        _grid.ReadOnly = true;
-        CoffeeTheme.StyleDataGridView(_grid);
         _grid.CellDoubleClick += async (_, _) =>
         {
             var p = GetSelectedProduct();
             if (p is not null) await OpenEditorAsync(p);
         };
-
-        _grid.Columns.Add("Id", "ID");
-        _grid.Columns.Add("Name", "Tên món");
-        _grid.Columns.Add("Category", "Danh mục");
-        _grid.Columns.Add("Price", "Giá bán");
-        _grid.Columns.Add("Cost", "Giá vốn");
-        _grid.Columns.Add("Margin", "Lãi gộp");
-        _grid.Columns.Add("Recipe", "Công thức");
-        _grid.Columns.Add("Status", "Trạng thái");
-        _grid.Columns["Id"]!.FillWeight = 35;
-
-        gridCard.Controls.Add(_grid);
-        Controls.Add(gridCard);
-        Controls.Add(topPanel);
     }
 
     public async Task LoadAsync()

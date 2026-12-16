@@ -968,4 +968,29 @@ public class WinFormsUiTests
             if (File.Exists(tempConfig)) File.Delete(tempConfig);
         }
     }
+
+    [Fact]
+    public void AllFormsAndControls_HaveParameterlessConstructor_AndInstantiateForDesigner()
+    {
+        StaTestRunner.RunAsync(() =>
+        {
+            var uiTypes = typeof(MainForm).Assembly
+                .GetTypes()
+                .Where(t => t.IsClass && !t.IsAbstract && (typeof(Form).IsAssignableFrom(t) || typeof(UserControl).IsAssignableFrom(t)))
+                .OrderBy(t => t.FullName)
+                .ToList();
+
+            Assert.Equal(24, uiTypes.Count);
+
+            foreach (var type in uiTypes)
+            {
+                var ctor = type.GetConstructor(Type.EmptyTypes);
+                Assert.NotNull(ctor);
+                using var instance = (Control)ctor!.Invoke(null);
+                Assert.NotNull(instance);
+            }
+
+            return Task.CompletedTask;
+        });
+    }
 }

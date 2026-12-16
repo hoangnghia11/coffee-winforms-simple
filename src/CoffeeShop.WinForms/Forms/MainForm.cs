@@ -8,20 +8,13 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace CoffeeShop.WinForms.Forms;
 
-public class MainForm : Form
+public partial class MainForm : Form
 {
-    private readonly IServiceProvider _services;
-    private readonly AppSession _appSession;
-    private readonly AppSettings _settings;
-    private readonly IShiftService _shiftService;
-
-    private readonly Panel _sidebar = new();
-    private readonly Panel _contentHost = new();
-    private readonly Label _lblPageTitle = new();
-    private readonly Label _lblUserBadge = new();
-    private readonly Label _lblShiftBadge = new();
+    private readonly IServiceProvider _services = null!;
+    private readonly AppSession _appSession = null!;
+    private readonly AppSettings _settings = null!;
+    private readonly IShiftService _shiftService = null!;
     private readonly ComboBox? _profilePicker;
-    private readonly Button _btnShiftAction;
 
     private readonly Dictionary<string, Button> _navButtons = new();
     private readonly Dictionary<string, UserControl> _controls = new();
@@ -32,11 +25,17 @@ public class MainForm : Form
 
     public bool LoggedOut { get; private set; }
 
+    public MainForm()
+    {
+        InitializeComponent();
+    }
+
     public MainForm(
         IServiceProvider services,
         AppSession appSession,
         AppSettings settings,
         IShiftService shiftService)
+        : this()
     {
         _services = services;
         _appSession = appSession;
@@ -46,59 +45,15 @@ public class MainForm : Form
         var user = _appSession.CurrentUser ?? throw new InvalidOperationException("Chưa đăng nhập.");
 
         Text = $"{_settings.StoreName} - Quản lý Quán Cà Phê";
-        WindowState = FormWindowState.Maximized;
-        MinimumSize = new Size(1200, 720);
-        StartPosition = FormStartPosition.CenterScreen;
-        BackColor = CoffeeTheme.Cream;
-        Font = CoffeeTheme.BodyFont;
         CoffeeTheme.EnableDoubleBuffering(this);
         CoffeeTheme.EnableDoubleBuffering(_contentHost);
 
-        // Sidebar
-        _sidebar.Dock = DockStyle.Left;
-        _sidebar.Width = 230;
-        _sidebar.BackColor = CoffeeTheme.Espresso;
-        _sidebar.Padding = new Padding(10, 12, 10, 12);
+        _lblBrand.Text = _settings.StoreName;
+        _lblSub.Text = FormatHelper.RoleLabel(user.Role);
 
-        var brandPanel = new Panel { Dock = DockStyle.Top, Height = 82 };
-        var lblBrand = new Label
+        _btnLogout.Click += async (_, _) =>
         {
-            Text = _settings.StoreName,
-            Font = new Font("Segoe UI", 13F, FontStyle.Bold),
-            ForeColor = Color.White,
-            Dock = DockStyle.Top,
-            Height = 32,
-            TextAlign = ContentAlignment.MiddleCenter
-        };
-        var lblSub = new Label
-        {
-            Text = FormatHelper.RoleLabel(user.Role),
-            Font = CoffeeTheme.SmallFont,
-            ForeColor = CoffeeTheme.Latte,
-            Dock = DockStyle.Top,
-            Height = 22,
-            TextAlign = ContentAlignment.MiddleCenter
-        };
-        brandPanel.Controls.Add(lblSub);
-        brandPanel.Controls.Add(lblBrand);
-
-        var navPanel = new FlowLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            FlowDirection = FlowDirection.TopDown,
-            WrapContents = false,
-            AutoScroll = true
-        };
-
-        var btnLogout = CoffeeTheme.CreateSecondaryButton("Đăng xuất", 206, 38);
-        btnLogout.BackColor = ColorTranslator.FromHtml("#4E342E");
-        btnLogout.ForeColor = CoffeeTheme.Latte;
-        btnLogout.FlatAppearance.BorderSize = 0;
-        btnLogout.FlatAppearance.MouseOverBackColor = CoffeeTheme.Mocha;
-        btnLogout.Dock = DockStyle.Bottom;
-        btnLogout.Click += async (_, _) =>
-        {
-            btnLogout.Enabled = false;
+            _btnLogout.Enabled = false;
             try
             {
                 await LogoutAsync();
@@ -110,50 +65,19 @@ public class MainForm : Form
             }
             finally
             {
-                if (!IsDisposed) btnLogout.Enabled = true;
+                if (!IsDisposed) _btnLogout.Enabled = true;
             }
         };
 
-        _sidebar.Controls.Add(navPanel);
-        _sidebar.Controls.Add(btnLogout);
-        _sidebar.Controls.Add(brandPanel);
-
-        // Top Bar
-        var topBar = new Panel
-        {
-            Dock = DockStyle.Top,
-            Height = 58,
-            BackColor = CoffeeTheme.Surface,
-            Padding = new Padding(16, 8, 16, 8)
-        };
-        topBar.Paint += (_, e) =>
+        _topBar.Paint += (_, e) =>
         {
             using var pen = new Pen(CoffeeTheme.Border, 1);
-            e.Graphics.DrawLine(pen, 0, topBar.Height - 1, topBar.Width, topBar.Height - 1);
+            e.Graphics.DrawLine(pen, 0, _topBar.Height - 1, _topBar.Width, _topBar.Height - 1);
         };
 
-        _lblPageTitle.Dock = DockStyle.Left;
-        _lblPageTitle.Width = 310;
-        _lblPageTitle.Font = CoffeeTheme.TitleFont;
-        _lblPageTitle.ForeColor = CoffeeTheme.Espresso;
-        _lblPageTitle.TextAlign = ContentAlignment.MiddleLeft;
-        _lblPageTitle.UseMnemonic = false;
+        _btnCustomerDisplay.Visible = user.Role != UserRole.WarehouseStaff;
+        _btnCustomerDisplay.Click += (_, _) => ToggleCustomerDisplay();
 
-        var rightTopFlow = new FlowLayoutPanel
-        {
-            Dock = DockStyle.Right,
-            Width = 620,
-            FlowDirection = FlowDirection.RightToLeft,
-            WrapContents = false,
-            Padding = new Padding(0, 2, 0, 0)
-        };
-
-        var btnCustomerDisplay = CoffeeTheme.CreateSecondaryButton("Màn hình khách", 136, 34);
-        btnCustomerDisplay.Visible = user.Role != UserRole.WarehouseStaff;
-        btnCustomerDisplay.Margin = new Padding(0, 0, 8, 0);
-        btnCustomerDisplay.Click += (_, _) => ToggleCustomerDisplay();
-
-        _btnShiftAction = CoffeeTheme.CreatePrimaryButton("Mở ca", 110, 34);
         _btnShiftAction.Visible = user.Role != UserRole.WarehouseStaff;
         _btnShiftAction.Click += async (_, _) =>
         {
@@ -173,20 +97,13 @@ public class MainForm : Form
             }
         };
 
-        _lblShiftBadge.AutoSize = true;
-        _lblShiftBadge.Font = CoffeeTheme.BodyBoldFont;
-        _lblShiftBadge.Padding = new Padding(10, 8, 14, 0);
         _lblShiftBadge.Visible = user.Role != UserRole.WarehouseStaff;
 
-        _lblUserBadge.AutoSize = true;
-        _lblUserBadge.Font = CoffeeTheme.BodyFont;
-        _lblUserBadge.ForeColor = CoffeeTheme.TextMuted;
-        _lblUserBadge.Padding = new Padding(8, 8, 12, 0);
-        _lblUserBadge.Text = $"Xin chào, {user.FullName}";
-
-        rightTopFlow.Controls.AddRange(new Control[] { _btnShiftAction, btnCustomerDisplay, _lblShiftBadge });
         if (user.Role is UserRole.Staff or UserRole.WarehouseStaff)
         {
+            _rightTopFlow.Controls.Remove(_lblUserBadge);
+            _lblUserBadge.Dispose();
+
             _profilePicker = new ComboBox
             {
                 AccessibleName = "Tài khoản đang thao tác",
@@ -196,7 +113,7 @@ public class MainForm : Form
                 Width = 184,
                 Margin = new Padding(0, 5, 8, 0)
             };
-            rightTopFlow.Controls.Add(_profilePicker);
+            _rightTopFlow.Controls.Add(_profilePicker);
             RefreshProfilePicker();
             _profilePicker.SelectionChangeCommitted += async (_, _) =>
             {
@@ -213,18 +130,10 @@ public class MainForm : Form
         }
         else
         {
-            rightTopFlow.Controls.Add(_lblUserBadge);
+            _lblUserBadge.Text = $"Xin chào, {user.FullName}";
         }
-        topBar.Controls.Add(rightTopFlow);
-        topBar.Controls.Add(_lblPageTitle);
 
-        _contentHost.Dock = DockStyle.Fill;
-
-        Controls.Add(_contentHost);
-        Controls.Add(topBar);
-        Controls.Add(_sidebar);
-
-        BuildMenuItems(user.Role, navPanel);
+        BuildMenuItems(user.Role, _navPanel);
 
         Shown += async (_, _) =>
         {
@@ -626,14 +535,13 @@ public class MainForm : Form
             pos.SyncCustomerDisplay();
     }
 
-    protected override void Dispose(bool disposing)
+    partial void DisposeCustomResources()
     {
-        if (disposing && _customerDisplay is { IsDisposed: false })
+        if (_customerDisplay is { IsDisposed: false })
         {
             _customerDisplay.Close();
             _customerDisplay.Dispose();
             _customerDisplay = null;
         }
-        base.Dispose(disposing);
     }
 }

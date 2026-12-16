@@ -8,33 +8,23 @@ using CoffeeShop.WinForms.Theme;
 
 namespace CoffeeShop.WinForms.Controls;
 
-public class ReportsControl : UserControl
+public partial class ReportsControl : UserControl
 {
-    private readonly IReportService _reportService;
-    private readonly IShiftService _shiftService;
-    private readonly ICsvExportService _csvExportService;
+    private readonly IReportService _reportService = null!;
+    private readonly IShiftService _shiftService = null!;
+    private readonly ICsvExportService _csvExportService = null!;
     private readonly AppSession? _appSession;
-    private readonly string _registerId;
-    private readonly DataGridView _withdrawalGrid = new();
-
-    private readonly DateTimePicker _dtRepStart = new();
-    private readonly DateTimePicker _dtRepEnd = new();
-    private readonly Label _lblRev;
-    private readonly Label _lblCogs;
-    private readonly Label _lblProfit;
-    private readonly Label _lblMargin;
-    private readonly DataGridView _orderProfitGrid = new();
-    private readonly DataGridView _topProductGrid = new();
-
-    private readonly DateTimePicker _dtCfStart = new();
-    private readonly DateTimePicker _dtCfEnd = new();
-    private readonly CheckBox _chkDiffOnly = new();
-    private readonly DataGridView _cashFlowGrid = new();
+    private readonly string _registerId = WorkSession.DefaultRegisterId;
 
     private FinancialReportDto? _lastReport;
     private List<CashFlowRowDto> _lastCashFlow = new();
     private int _financialLoadVersion;
     private int _cashFlowLoadVersion;
+
+    public ReportsControl()
+    {
+        InitializeComponent();
+    }
 
     public ReportsControl(
         IReportService reportService,
@@ -42,6 +32,7 @@ public class ReportsControl : UserControl
         ICsvExportService csvExportService,
         AppSession? appSession = null,
         AppSettings? settings = null)
+        : this()
     {
         _reportService = reportService;
         _shiftService = shiftService;
@@ -49,237 +40,52 @@ public class ReportsControl : UserControl
         _appSession = appSession;
         _registerId = settings?.RegisterId ?? WorkSession.DefaultRegisterId;
 
-        Dock = DockStyle.Fill;
-        BackColor = CoffeeTheme.Cream;
-        Padding = new Padding(16);
+        CoffeeTheme.ApplySubtleBorder(_finBar);
+        CoffeeTheme.ApplySubtleBorder(_cardRev);
+        CoffeeTheme.ApplySubtleBorder(_cardCogs);
+        CoffeeTheme.ApplySubtleBorder(_cardProfit);
+        CoffeeTheme.ApplySubtleBorder(_cardMargin);
+        CoffeeTheme.ApplySubtleBorder(_leftCard);
+        CoffeeTheme.ApplySubtleBorder(_rightCard);
+        CoffeeTheme.ApplySubtleBorder(_cfBar);
+        CoffeeTheme.ApplySubtleBorder(_cfGridCard);
+        CoffeeTheme.ApplySubtleBorder(_auditCard);
 
-        var tabs = new TabControl { Dock = DockStyle.Fill, Font = CoffeeTheme.BodyBoldFont };
-        var tabFinancial = new TabPage("Doanh thu") { BackColor = CoffeeTheme.Cream, Padding = new Padding(8) };
-        var tabCashFlow = new TabPage("Đối soát ca") { BackColor = CoffeeTheme.Cream, Padding = new Padding(8) };
+        CoffeeTheme.EnableDoubleBuffering(_orderProfitGrid);
+        CoffeeTheme.EnableDoubleBuffering(_topProductGrid);
+        CoffeeTheme.EnableDoubleBuffering(_cashFlowGrid);
+        CoffeeTheme.EnableDoubleBuffering(_withdrawalGrid);
 
-        BuildFinancialTab(tabFinancial, out _lblRev, out _lblCogs, out _lblProfit, out _lblMargin);
-        BuildCashFlowTab(tabCashFlow);
-
-        tabs.TabPages.Add(tabFinancial);
-        tabs.TabPages.Add(tabCashFlow);
-        Controls.Add(tabs);
-    }
-
-    private void BuildFinancialTab(
-        TabPage tab,
-        out Label lblRev,
-        out Label lblCogs,
-        out Label lblProfit,
-        out Label lblMargin)
-    {
-        var root = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 3, ColumnCount = 1 };
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 106));
-        root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-
-        var bar = CoffeeTheme.CreateCardPanel(new Padding(10));
-        bar.Dock = DockStyle.Fill;
-        var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
-        _dtRepStart.Format = DateTimePickerFormat.Short;
-        _dtRepStart.Width = 115;
         _dtRepStart.Value = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
-        _dtRepEnd.Format = DateTimePickerFormat.Short;
-        _dtRepEnd.Width = 115;
         _dtRepEnd.Value = DateTime.Today;
-
-        var btnFilter = CoffeeTheme.CreatePrimaryButton("Xem báo cáo", 120, 32);
-        btnFilter.Click += async (_, _) => await LoadFinancialAsync();
-
-        var btnExport = CoffeeTheme.CreateSecondaryButton("Xuất CSV", 100, 32);
-        btnExport.Click += (_, _) => ExportFinancialCsv();
-
-        flow.Controls.AddRange(new Control[]
-        {
-            new Label { Text = "Từ ngày:", AutoSize = true, Padding = new Padding(0, 8, 4, 0) },
-            _dtRepStart,
-            new Label { Text = "Đến ngày:", AutoSize = true, Padding = new Padding(8, 8, 4, 0) },
-            _dtRepEnd,
-            btnFilter,
-            btnExport
-        });
-        bar.Controls.Add(flow);
-
-        var kpis = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, RowCount = 1 };
-        for (int i = 0; i < 4; i++)
-            kpis.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
-
-        kpis.Controls.Add(CoffeeTheme.CreateKpiCard("Tổng doanh thu", "0 đ", CoffeeTheme.TextPrimary, out lblRev), 0, 0);
-        kpis.Controls.Add(CoffeeTheme.CreateKpiCard("Tổng giá vốn", "0 đ", CoffeeTheme.TextPrimary, out lblCogs), 1, 0);
-        kpis.Controls.Add(CoffeeTheme.CreateKpiCard("Lợi nhuận gộp", "0 đ", CoffeeTheme.AccentGreen, out lblProfit), 2, 0);
-        kpis.Controls.Add(CoffeeTheme.CreateKpiCard("Biên lợi nhuận", "0 %", CoffeeTheme.TextPrimary, out lblMargin), 3, 0);
-
-        var split = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
-        split.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 62));
-        split.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 38));
-
-        var leftCard = CoffeeTheme.CreateCardPanel();
-        leftCard.Dock = DockStyle.Fill;
-        leftCard.Margin = new Padding(4);
-        leftCard.Controls.Add(_orderProfitGrid);
-        leftCard.Controls.Add(new Label { Text = "Chi tiết Lợi nhuận theo Đơn hàng", Font = CoffeeTheme.SectionFont, Dock = DockStyle.Top, Height = 28 });
-
-        CoffeeTheme.StyleDataGridView(_orderProfitGrid);
-        _orderProfitGrid.Dock = DockStyle.Fill;
-        _orderProfitGrid.ReadOnly = true;
-        _orderProfitGrid.Columns.Add("OrderCode", "Mã đơn");
-        _orderProfitGrid.Columns.Add("Date", "Thời gian");
-        _orderProfitGrid.Columns.Add("Staff", "Thu ngân");
-        _orderProfitGrid.Columns.Add("Rev", "Doanh thu");
-        _orderProfitGrid.Columns.Add("Cogs", "Giá vốn");
-        _orderProfitGrid.Columns.Add("Profit", "Lợi nhuận");
-
-        var rightCard = CoffeeTheme.CreateCardPanel();
-        rightCard.Dock = DockStyle.Fill;
-        rightCard.Margin = new Padding(4);
-        rightCard.Controls.Add(_topProductGrid);
-        rightCard.Controls.Add(new Label { Text = "Top món bán chạy", Font = CoffeeTheme.SectionFont, Dock = DockStyle.Top, Height = 28 });
-
-        CoffeeTheme.StyleDataGridView(_topProductGrid);
-        _topProductGrid.Dock = DockStyle.Fill;
-        _topProductGrid.ReadOnly = true;
-        _topProductGrid.Columns.Add("Product", "Tên món");
-        _topProductGrid.Columns.Add("Qty", "SL bán");
-        _topProductGrid.Columns.Add("Rev", "Doanh thu");
-        _topProductGrid.Columns.Add("Profit", "Lãi gộp");
-        _topProductGrid.Columns["Qty"]!.FillWeight = 45;
-
-        split.Controls.Add(leftCard, 0, 0);
-        split.Controls.Add(rightCard, 1, 0);
-
-        root.Controls.Add(bar, 0, 0);
-        root.Controls.Add(kpis, 0, 1);
-        root.Controls.Add(split, 0, 2);
-        tab.Controls.Add(root);
-    }
-
-    private void BuildCashFlowTab(TabPage tab)
-    {
-        var bar = CoffeeTheme.CreateCardPanel(new Padding(10));
-        bar.Dock = DockStyle.Top;
-        bar.Height = 58;
-
-        var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
-        _dtCfStart.Format = DateTimePickerFormat.Short;
-        _dtCfStart.Width = 115;
         _dtCfStart.Value = DateTime.Today.AddDays(-14);
-
-        _dtCfEnd.Format = DateTimePickerFormat.Short;
-        _dtCfEnd.Width = 115;
         _dtCfEnd.Value = DateTime.Today;
 
-        _chkDiffOnly.Text = "Chỉ hiện ca có lệch tiền";
-        _chkDiffOnly.AutoSize = true;
-        _chkDiffOnly.Padding = new Padding(8, 6, 10, 0);
+        _btnWithdraw.Visible = _appSession?.IsAdmin == true;
+
+        _btnFinFilter.Click += async (_, _) => await LoadFinancialAsync();
+        _btnFinExport.Click += (_, _) => ExportFinancialCsv();
+
         _chkDiffOnly.CheckedChanged += async (_, _) => await LoadCashFlowAsync();
-
-        var btnFilter = CoffeeTheme.CreatePrimaryButton("Đối soát", 100, 32);
-        btnFilter.Click += async (_, _) => await LoadCashFlowAsync();
-
-        var btnExport = CoffeeTheme.CreateSecondaryButton("Xuất CSV", 100, 32);
-        btnExport.Click += (_, _) => ExportCashFlowCsv();
-
-        flow.Controls.AddRange(new Control[]
+        _btnCfFilter.Click += async (_, _) => await LoadCashFlowAsync();
+        _btnCfExport.Click += (_, _) => ExportCashFlowCsv();
+        _btnWithdraw.Click += async (_, _) =>
         {
-            new Label { Text = "Từ:", AutoSize = true, Padding = new Padding(0, 8, 4, 0) },
-            _dtCfStart,
-            new Label { Text = "Đến:", AutoSize = true, Padding = new Padding(6, 8, 4, 0) },
-            _dtCfEnd,
-            _chkDiffOnly,
-            btnFilter,
-            btnExport
-        });
-
-        if (_appSession?.IsAdmin == true)
-        {
-            var btnWithdraw = CoffeeTheme.CreateDangerButton("Admin rút tiền két", 165, 34);
-            btnWithdraw.Click += async (_, _) =>
+            _btnWithdraw.Enabled = false;
+            try
             {
-                btnWithdraw.Enabled = false;
-                try
-                {
-                    await WithdrawCashAsync();
-                }
-                catch (Exception ex)
-                {
-                    if (!IsDisposed)
-                        MessageBox.Show(ex.Message, "Lỗi thao tác két", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
-                finally
-                {
-                    if (!IsDisposed) btnWithdraw.Enabled = true;
-                }
-            };
-            flow.Controls.Add(btnWithdraw);
-        }
-        bar.Controls.Add(flow);
-
-        var gridCard = CoffeeTheme.CreateCardPanel();
-        gridCard.Dock = DockStyle.Fill;
-        CoffeeTheme.StyleDataGridView(_cashFlowGrid);
-        _cashFlowGrid.Dock = DockStyle.Fill;
-        _cashFlowGrid.ReadOnly = true;
-
-        _cashFlowGrid.Columns.Add("SessionId", "Ca #");
-        _cashFlowGrid.Columns.Add("Register", "Két");
-        _cashFlowGrid.Columns.Add("Staff", "Người mở");
-        _cashFlowGrid.Columns.Add("Start", "Vào ca");
-        _cashFlowGrid.Columns.Add("End", "Chốt ca");
-        _cashFlowGrid.Columns.Add("StartCash", "Đầu ca");
-        _cashFlowGrid.Columns.Add("HandoverDiff", "Lệch bàn giao");
-        _cashFlowGrid.Columns.Add("CashSales", "TM bán hàng");
-        _cashFlowGrid.Columns.Add("TransferSales", "CK bán hàng");
-        _cashFlowGrid.Columns.Add("CashWithdrawn", "Admin rút");
-        _cashFlowGrid.Columns.Add("Expected", "Kỳ vọng két");
-        _cashFlowGrid.Columns.Add("EndCash", "Thực đếm");
-        _cashFlowGrid.Columns.Add("Variance", "Lệch kiểm kê");
-        _cashFlowGrid.Columns.Add("Note", "Ghi chú");
-        _cashFlowGrid.Columns["SessionId"]!.FillWeight = 40;
-
-        gridCard.Controls.Add(_cashFlowGrid);
-
-        var auditCard = CoffeeTheme.CreateCardPanel();
-        auditCard.Dock = DockStyle.Fill;
-        var auditHeader = new Label
-        {
-            Text = "Lịch sử Admin rút tiền két (Audit Log)",
-            Font = CoffeeTheme.BodyBoldFont,
-            ForeColor = CoffeeTheme.Espresso,
-            Dock = DockStyle.Top,
-            Height = 26
+                await WithdrawCashAsync();
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed)
+                    MessageBox.Show(ex.Message, "Lỗi thao tác két", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                if (!IsDisposed) _btnWithdraw.Enabled = true;
+            }
         };
-        CoffeeTheme.StyleDataGridView(_withdrawalGrid);
-        _withdrawalGrid.Dock = DockStyle.Fill;
-        _withdrawalGrid.ReadOnly = true;
-        _withdrawalGrid.Columns.Add("CreatedAt", "Thời gian");
-        _withdrawalGrid.Columns.Add("Admin", "Người rút");
-        _withdrawalGrid.Columns.Add("Register", "Két");
-        _withdrawalGrid.Columns.Add("SessionRef", "Ca #");
-        _withdrawalGrid.Columns.Add("Amount", "Số tiền rút");
-        _withdrawalGrid.Columns.Add("Reason", "Lý do rút tiền");
-        _withdrawalGrid.Columns["SessionRef"]!.FillWeight = 45;
-        _withdrawalGrid.Columns["Reason"]!.FillWeight = 180;
-        auditCard.Controls.Add(_withdrawalGrid);
-        auditCard.Controls.Add(auditHeader);
-
-        var splitLayout = new TableLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            ColumnCount = 1,
-            RowCount = 2
-        };
-        splitLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        splitLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 62F));
-        splitLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 38F));
-        splitLayout.Controls.Add(gridCard, 0, 0);
-        splitLayout.Controls.Add(auditCard, 0, 1);
-
-        tab.Controls.Add(splitLayout);
-        tab.Controls.Add(bar);
     }
 
     public async Task LoadAsync()

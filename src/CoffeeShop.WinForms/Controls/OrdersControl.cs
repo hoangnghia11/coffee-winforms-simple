@@ -8,100 +8,47 @@ using CoffeeShop.WinForms.Theme;
 
 namespace CoffeeShop.WinForms.Controls;
 
-public class OrdersControl : UserControl
+public partial class OrdersControl : UserControl
 {
-    private readonly IOrderService _orderService;
-    private readonly ICsvExportService _csvExportService;
-    private readonly AppSession _appSession;
+    private readonly IOrderService _orderService = null!;
+    private readonly ICsvExportService _csvExportService = null!;
+    private readonly AppSession _appSession = null!;
     private int _loadVersion;
     private long _loadedProfileVersion = -1;
-    private readonly AppSettings _settings;
-
-    private readonly DateTimePicker _dtStart = new();
-    private readonly DateTimePicker _dtEnd = new();
-    private readonly TextBox _txtSearch = new();
-    private readonly DataGridView _grid = new();
-    private readonly Button _btnCancelOrder;
+    private readonly AppSettings _settings = null!;
 
     private List<OrderDto> _currentOrders = new();
+
+    public OrdersControl()
+    {
+        InitializeComponent();
+    }
 
     public OrdersControl(
         IOrderService orderService,
         ICsvExportService csvExportService,
         AppSession appSession,
         AppSettings? settings = null)
+        : this()
     {
         _orderService = orderService;
         _csvExportService = csvExportService;
         _appSession = appSession;
         _settings = settings ?? new AppSettings();
 
-        Dock = DockStyle.Fill;
-        BackColor = CoffeeTheme.Cream;
-        Padding = new Padding(16);
+        CoffeeTheme.ApplySubtleBorder(_filterPanel);
+        CoffeeTheme.ApplySubtleBorder(_gridCard);
+        CoffeeTheme.EnableDoubleBuffering(_grid);
 
-        var filterPanel = CoffeeTheme.CreateCardPanel(new Padding(12));
-        filterPanel.Dock = DockStyle.Top;
-        filterPanel.Height = 62;
-
-        var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
-        _dtStart.Format = DateTimePickerFormat.Short;
-        _dtStart.Width = 104;
         _dtStart.Value = DateTime.Today.AddDays(-7);
-
-        _dtEnd.Format = DateTimePickerFormat.Short;
-        _dtEnd.Width = 104;
         _dtEnd.Value = DateTime.Today;
-
-        _txtSearch.Width = 185;
-        _txtSearch.PlaceholderText = "Mã đơn hoặc nhân viên...";
-
-        var btnFilter = CoffeeTheme.CreatePrimaryButton("Tìm kiếm", 90, 32);
-        btnFilter.Click += async (_, _) => await LoadAsync();
-
-        var btnDetail = CoffeeTheme.CreateSecondaryButton("Chi tiết", 86, 32);
-        btnDetail.Click += (_, _) => ShowSelectedOrderDetail();
-
-        _btnCancelOrder = CoffeeTheme.CreateDangerButton("Hủy đơn", 92, 32);
         _btnCancelOrder.Visible = _appSession.IsAdmin;
+
+        _btnFilter.Click += async (_, _) => await LoadAsync();
+        _btnDetail.Click += (_, _) => ShowSelectedOrderDetail();
         _btnCancelOrder.Click += async (_, _) => await CancelSelectedOrderAsync();
-
-        var btnExport = CoffeeTheme.CreateSecondaryButton("Xuất CSV", 92, 32);
-        btnExport.Click += (_, _) => ExportCsv();
-
-        flow.Controls.AddRange(new Control[]
-        {
-            new Label { Text = "Từ:", AutoSize = true, Padding = new Padding(0, 8, 4, 0) },
-            _dtStart,
-            new Label { Text = "Đến:", AutoSize = true, Padding = new Padding(8, 8, 4, 0) },
-            _dtEnd,
-            _txtSearch,
-            btnFilter,
-            btnDetail,
-            _btnCancelOrder,
-            btnExport
-        });
-        filterPanel.Controls.Add(flow);
-
-        var gridCard = CoffeeTheme.CreateCardPanel();
-        gridCard.Dock = DockStyle.Fill;
-        _grid.Dock = DockStyle.Fill;
-        _grid.ReadOnly = true;
-        CoffeeTheme.StyleDataGridView(_grid);
+        _btnExport.Click += (_, _) => ExportCsv();
         _grid.CellDoubleClick += (_, _) => ShowSelectedOrderDetail();
-
-        _grid.Columns.Add("OrderCode", "Mã đơn");
-        _grid.Columns.Add("OrderDate", "Thời gian");
-        _grid.Columns.Add("StaffName", "Thu ngân");
-        _grid.Columns.Add("Payment", "Thanh toán");
-        _grid.Columns.Add("Voucher", "Voucher");
-        _grid.Columns.Add("FinalAmount", "Thực thu");
-        _grid.Columns.Add("Status", "Trạng thái");
-        _grid.Columns.Add("CancelReason", "Ghi chú / Hủy");
-
-        gridCard.Controls.Add(_grid);
-        Controls.Add(gridCard);
-        Controls.Add(filterPanel);
     }
 
     public async Task LoadAsync()
