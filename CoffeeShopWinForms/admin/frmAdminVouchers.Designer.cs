@@ -52,56 +52,25 @@ namespace CoffeeShopWinForms
             this.grpThongTin.TabStop = false;
             this.grpThongTin.Text = "Thông tin mã giảm giá";
             // 
-            // lblId
+            // txtMoTa
             // 
-            this.lblId.AutoSize = true;
-            this.lblId.Location = new System.Drawing.Point(14, 30);
-            this.lblId.Name = "lblId";
-            this.lblId.Size = new System.Drawing.Size(21, 13);
-            this.lblId.TabIndex = 0;
-            this.lblId.Text = "ID:";
+            this.txtMoTa.Location = new System.Drawing.Point(76, 64);
+            this.txtMoTa.Name = "txtMoTa";
+            this.txtMoTa.Size = new System.Drawing.Size(624, 20);
+            this.txtMoTa.TabIndex = 7;
             // 
-            // txtId
+            // lblMoTa
             // 
-            this.txtId.Location = new System.Drawing.Point(76, 27);
-            this.txtId.Name = "txtId";
-            this.txtId.ReadOnly = true;
-            this.txtId.Size = new System.Drawing.Size(70, 20);
-            this.txtId.TabIndex = 1;
-            // 
-            // lblMaCode
-            // 
-            this.lblMaCode.AutoSize = true;
-            this.lblMaCode.Location = new System.Drawing.Point(166, 30);
-            this.lblMaCode.Name = "lblMaCode";
-            this.lblMaCode.Size = new System.Drawing.Size(69, 13);
-            this.lblMaCode.TabIndex = 2;
-            this.lblMaCode.Text = "Mã giảm giá:";
-            // 
-            // txtMaCode
-            // 
-            this.txtMaCode.Location = new System.Drawing.Point(248, 27);
-            this.txtMaCode.Name = "txtMaCode";
-            this.txtMaCode.Size = new System.Drawing.Size(210, 20);
-            this.txtMaCode.TabIndex = 3;
-            // 
-            // lblPhanTram
-            // 
-            this.lblPhanTram.AutoSize = true;
-            this.lblPhanTram.Location = new System.Drawing.Point(478, 30);
-            this.lblPhanTram.Name = "lblPhanTram";
-            this.lblPhanTram.Size = new System.Drawing.Size(55, 13);
-            this.lblPhanTram.TabIndex = 4;
-            this.lblPhanTram.Text = "Giảm (%):";
+            this.lblMoTa.AutoSize = true;
+            this.lblMoTa.Location = new System.Drawing.Point(14, 67);
+            this.lblMoTa.Name = "lblMoTa";
+            this.lblMoTa.Size = new System.Drawing.Size(37, 13);
+            this.lblMoTa.TabIndex = 6;
+            this.lblMoTa.Text = "Mô tả:";
             // 
             // numPhanTram
             // 
             this.numPhanTram.Location = new System.Drawing.Point(548, 27);
-            this.numPhanTram.Maximum = new decimal(new int[] {
-            100,
-            0,
-            0,
-            0});
             this.numPhanTram.Minimum = new decimal(new int[] {
             1,
             0,
@@ -116,21 +85,48 @@ namespace CoffeeShopWinForms
             0,
             0});
             // 
-            // lblMoTa
+            // lblPhanTram
             // 
-            this.lblMoTa.AutoSize = true;
-            this.lblMoTa.Location = new System.Drawing.Point(14, 67);
-            this.lblMoTa.Name = "lblMoTa";
-            this.lblMoTa.Size = new System.Drawing.Size(37, 13);
-            this.lblMoTa.TabIndex = 6;
-            this.lblMoTa.Text = "Mô tả:";
+            this.lblPhanTram.AutoSize = true;
+            this.lblPhanTram.Location = new System.Drawing.Point(478, 30);
+            this.lblPhanTram.Name = "lblPhanTram";
+            this.lblPhanTram.Size = new System.Drawing.Size(51, 13);
+            this.lblPhanTram.TabIndex = 4;
+            this.lblPhanTram.Text = "Giảm (%):";
             // 
-            // txtMoTa
+            // txtMaCode
             // 
-            this.txtMoTa.Location = new System.Drawing.Point(76, 64);
-            this.txtMoTa.Name = "txtMoTa";
-            this.txtMoTa.Size = new System.Drawing.Size(624, 20);
-            this.txtMoTa.TabIndex = 7;
+            this.txtMaCode.Location = new System.Drawing.Point(248, 27);
+            this.txtMaCode.Name = "txtMaCode";
+            this.txtMaCode.Size = new System.Drawing.Size(210, 20);
+            this.txtMaCode.TabIndex = 3;
+            // 
+            // lblMaCode
+            // 
+            this.lblMaCode.AutoSize = true;
+            this.lblMaCode.Location = new System.Drawing.Point(166, 30);
+            this.lblMaCode.Name = "lblMaCode";
+            this.lblMaCode.Size = new System.Drawing.Size(67, 13);
+            this.lblMaCode.TabIndex = 2;
+            this.lblMaCode.Text = "Mã giảm giá:";
+            // 
+            // txtId
+            // 
+            this.txtId.Enabled = false;
+            this.txtId.Location = new System.Drawing.Point(76, 27);
+            this.txtId.Name = "txtId";
+            this.txtId.ReadOnly = true;
+            this.txtId.Size = new System.Drawing.Size(70, 20);
+            this.txtId.TabIndex = 1;
+            // 
+            // lblId
+            // 
+            this.lblId.AutoSize = true;
+            this.lblId.Location = new System.Drawing.Point(14, 30);
+            this.lblId.Name = "lblId";
+            this.lblId.Size = new System.Drawing.Size(21, 13);
+            this.lblId.TabIndex = 0;
+            this.lblId.Text = "ID:";
             // 
             // btnThem
             // 
@@ -196,6 +192,8 @@ namespace CoffeeShopWinForms
             this.dgvVoucher.Size = new System.Drawing.Size(716, 282);
             this.dgvVoucher.TabIndex = 6;
             this.dgvVoucher.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvVoucher_CellClick);
+            this.dgvVoucher.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvVoucher_CellContentClick);
+            this.dgvVoucher.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.dgvVoucher_CellFormatting);
             // 
             // frmAdminVouchers
             // 

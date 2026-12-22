@@ -75,151 +75,6 @@ namespace CoffeeShopWinForms
             this.grpThucDon.TabStop = false;
             this.grpThucDon.Text = "Quản lý thực đơn";
             // 
-            // lblMaMon
-            // 
-            this.lblMaMon.AutoSize = true;
-            this.lblMaMon.Location = new System.Drawing.Point(14, 28);
-            this.lblMaMon.Name = "lblMaMon";
-            this.lblMaMon.Size = new System.Drawing.Size(49, 13);
-            this.lblMaMon.TabIndex = 0;
-            this.lblMaMon.Text = "Mã món:";
-            // 
-            // txtMaMon
-            // 
-            this.txtMaMon.Location = new System.Drawing.Point(72, 25);
-            this.txtMaMon.Name = "txtMaMon";
-            this.txtMaMon.ReadOnly = true;
-            this.txtMaMon.Size = new System.Drawing.Size(80, 20);
-            this.txtMaMon.TabIndex = 1;
-            // 
-            // lblTenMon
-            // 
-            this.lblTenMon.AutoSize = true;
-            this.lblTenMon.Location = new System.Drawing.Point(166, 28);
-            this.lblTenMon.Name = "lblTenMon";
-            this.lblTenMon.Size = new System.Drawing.Size(52, 13);
-            this.lblTenMon.TabIndex = 2;
-            this.lblTenMon.Text = "Tên món:";
-            // 
-            // txtTenMon
-            // 
-            this.txtTenMon.Location = new System.Drawing.Point(228, 25);
-            this.txtTenMon.Name = "txtTenMon";
-            this.txtTenMon.Size = new System.Drawing.Size(318, 20);
-            this.txtTenMon.TabIndex = 3;
-            // 
-            // lblGiaBan
-            // 
-            this.lblGiaBan.AutoSize = true;
-            this.lblGiaBan.Location = new System.Drawing.Point(14, 60);
-            this.lblGiaBan.Name = "lblGiaBan";
-            this.lblGiaBan.Size = new System.Drawing.Size(47, 13);
-            this.lblGiaBan.TabIndex = 4;
-            this.lblGiaBan.Text = "Giá bán:";
-            // 
-            // txtGiaBan
-            // 
-            this.txtGiaBan.Location = new System.Drawing.Point(72, 57);
-            this.txtGiaBan.Name = "txtGiaBan";
-            this.txtGiaBan.Size = new System.Drawing.Size(110, 20);
-            this.txtGiaBan.TabIndex = 5;
-            // 
-            // lblDanhMuc
-            // 
-            this.lblDanhMuc.AutoSize = true;
-            this.lblDanhMuc.Location = new System.Drawing.Point(198, 60);
-            this.lblDanhMuc.Name = "lblDanhMuc";
-            this.lblDanhMuc.Size = new System.Drawing.Size(58, 13);
-            this.lblDanhMuc.TabIndex = 6;
-            this.lblDanhMuc.Text = "Danh mục:";
-            // 
-            // cboDanhMuc
-            // 
-            this.cboDanhMuc.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cboDanhMuc.FormattingEnabled = true;
-            this.cboDanhMuc.Location = new System.Drawing.Point(266, 57);
-            this.cboDanhMuc.Name = "cboDanhMuc";
-            this.cboDanhMuc.Size = new System.Drawing.Size(165, 21);
-            this.cboDanhMuc.TabIndex = 7;
-            // 
-            // chkDangBan
-            // 
-            this.chkDangBan.AutoSize = true;
-            this.chkDangBan.Checked = true;
-            this.chkDangBan.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.chkDangBan.Location = new System.Drawing.Point(448, 59);
-            this.chkDangBan.Name = "chkDangBan";
-            this.chkDangBan.Size = new System.Drawing.Size(74, 17);
-            this.chkDangBan.TabIndex = 8;
-            this.chkDangBan.Text = "Đang bán";
-            this.chkDangBan.UseVisualStyleBackColor = true;
-            // 
-            // btnThem
-            // 
-            this.btnThem.Location = new System.Drawing.Point(14, 92);
-            this.btnThem.Name = "btnThem";
-            this.btnThem.Size = new System.Drawing.Size(124, 30);
-            this.btnThem.TabIndex = 9;
-            this.btnThem.Text = "Thêm món";
-            this.btnThem.UseVisualStyleBackColor = true;
-            this.btnThem.Click += new System.EventHandler(this.btnThem_Click);
-            // 
-            // btnSua
-            // 
-            this.btnSua.Location = new System.Drawing.Point(150, 92);
-            this.btnSua.Name = "btnSua";
-            this.btnSua.Size = new System.Drawing.Size(124, 30);
-            this.btnSua.TabIndex = 10;
-            this.btnSua.Text = "Sửa món";
-            this.btnSua.UseVisualStyleBackColor = true;
-            this.btnSua.Click += new System.EventHandler(this.btnSua_Click);
-            // 
-            // btnXoa
-            // 
-            this.btnXoa.Location = new System.Drawing.Point(286, 92);
-            this.btnXoa.Name = "btnXoa";
-            this.btnXoa.Size = new System.Drawing.Size(124, 30);
-            this.btnXoa.TabIndex = 11;
-            this.btnXoa.Text = "Xóa / Ngừng bán";
-            this.btnXoa.UseVisualStyleBackColor = true;
-            this.btnXoa.Click += new System.EventHandler(this.btnXoa_Click);
-            // 
-            // btnLamMoi
-            // 
-            this.btnLamMoi.Location = new System.Drawing.Point(422, 92);
-            this.btnLamMoi.Name = "btnLamMoi";
-            this.btnLamMoi.Size = new System.Drawing.Size(124, 30);
-            this.btnLamMoi.TabIndex = 12;
-            this.btnLamMoi.Text = "Làm mới";
-            this.btnLamMoi.UseVisualStyleBackColor = true;
-            this.btnLamMoi.Click += new System.EventHandler(this.btnLamMoi_Click);
-            // 
-            // lblTimMon
-            // 
-            this.lblTimMon.AutoSize = true;
-            this.lblTimMon.Location = new System.Drawing.Point(14, 139);
-            this.lblTimMon.Name = "lblTimMon";
-            this.lblTimMon.Size = new System.Drawing.Size(51, 13);
-            this.lblTimMon.TabIndex = 13;
-            this.lblTimMon.Text = "Tìm món:";
-            // 
-            // txtTimMon
-            // 
-            this.txtTimMon.Location = new System.Drawing.Point(76, 136);
-            this.txtTimMon.Name = "txtTimMon";
-            this.txtTimMon.Size = new System.Drawing.Size(364, 20);
-            this.txtTimMon.TabIndex = 14;
-            // 
-            // btnTimKiem
-            // 
-            this.btnTimKiem.Location = new System.Drawing.Point(452, 134);
-            this.btnTimKiem.Name = "btnTimKiem";
-            this.btnTimKiem.Size = new System.Drawing.Size(94, 24);
-            this.btnTimKiem.TabIndex = 15;
-            this.btnTimKiem.Text = "Tìm kiếm";
-            this.btnTimKiem.UseVisualStyleBackColor = true;
-            this.btnTimKiem.Click += new System.EventHandler(this.btnTimKiem_Click);
-            // 
             // dgvMonAn
             // 
             this.dgvMonAn.AllowUserToAddRows = false;
@@ -234,6 +89,152 @@ namespace CoffeeShopWinForms
             this.dgvMonAn.Size = new System.Drawing.Size(532, 382);
             this.dgvMonAn.TabIndex = 16;
             this.dgvMonAn.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvMonAn_CellClick);
+            // 
+            // btnTimKiem
+            // 
+            this.btnTimKiem.Location = new System.Drawing.Point(452, 134);
+            this.btnTimKiem.Name = "btnTimKiem";
+            this.btnTimKiem.Size = new System.Drawing.Size(94, 24);
+            this.btnTimKiem.TabIndex = 15;
+            this.btnTimKiem.Text = "Tìm kiếm";
+            this.btnTimKiem.UseVisualStyleBackColor = true;
+            this.btnTimKiem.Click += new System.EventHandler(this.btnTimKiem_Click);
+            // 
+            // txtTimMon
+            // 
+            this.txtTimMon.Location = new System.Drawing.Point(76, 136);
+            this.txtTimMon.Name = "txtTimMon";
+            this.txtTimMon.Size = new System.Drawing.Size(364, 20);
+            this.txtTimMon.TabIndex = 14;
+            // 
+            // lblTimMon
+            // 
+            this.lblTimMon.AutoSize = true;
+            this.lblTimMon.Location = new System.Drawing.Point(14, 139);
+            this.lblTimMon.Name = "lblTimMon";
+            this.lblTimMon.Size = new System.Drawing.Size(50, 13);
+            this.lblTimMon.TabIndex = 13;
+            this.lblTimMon.Text = "Tìm món:";
+            // 
+            // btnLamMoi
+            // 
+            this.btnLamMoi.Location = new System.Drawing.Point(422, 92);
+            this.btnLamMoi.Name = "btnLamMoi";
+            this.btnLamMoi.Size = new System.Drawing.Size(124, 30);
+            this.btnLamMoi.TabIndex = 12;
+            this.btnLamMoi.Text = "Làm mới";
+            this.btnLamMoi.UseVisualStyleBackColor = true;
+            this.btnLamMoi.Click += new System.EventHandler(this.btnLamMoi_Click);
+            // 
+            // btnXoa
+            // 
+            this.btnXoa.Location = new System.Drawing.Point(286, 92);
+            this.btnXoa.Name = "btnXoa";
+            this.btnXoa.Size = new System.Drawing.Size(124, 30);
+            this.btnXoa.TabIndex = 11;
+            this.btnXoa.Text = "Xóa / Ngừng bán";
+            this.btnXoa.UseVisualStyleBackColor = true;
+            this.btnXoa.Click += new System.EventHandler(this.btnXoa_Click);
+            // 
+            // btnSua
+            // 
+            this.btnSua.Location = new System.Drawing.Point(150, 92);
+            this.btnSua.Name = "btnSua";
+            this.btnSua.Size = new System.Drawing.Size(124, 30);
+            this.btnSua.TabIndex = 10;
+            this.btnSua.Text = "Sửa món";
+            this.btnSua.UseVisualStyleBackColor = true;
+            this.btnSua.Click += new System.EventHandler(this.btnSua_Click);
+            // 
+            // btnThem
+            // 
+            this.btnThem.Location = new System.Drawing.Point(14, 92);
+            this.btnThem.Name = "btnThem";
+            this.btnThem.Size = new System.Drawing.Size(124, 30);
+            this.btnThem.TabIndex = 9;
+            this.btnThem.Text = "Thêm món";
+            this.btnThem.UseVisualStyleBackColor = true;
+            this.btnThem.Click += new System.EventHandler(this.btnThem_Click);
+            // 
+            // chkDangBan
+            // 
+            this.chkDangBan.AutoSize = true;
+            this.chkDangBan.Checked = true;
+            this.chkDangBan.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkDangBan.Location = new System.Drawing.Point(448, 59);
+            this.chkDangBan.Name = "chkDangBan";
+            this.chkDangBan.Size = new System.Drawing.Size(73, 17);
+            this.chkDangBan.TabIndex = 8;
+            this.chkDangBan.Text = "Đang bán";
+            this.chkDangBan.UseVisualStyleBackColor = true;
+            // 
+            // cboDanhMuc
+            // 
+            this.cboDanhMuc.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cboDanhMuc.FormattingEnabled = true;
+            this.cboDanhMuc.Location = new System.Drawing.Point(266, 57);
+            this.cboDanhMuc.Name = "cboDanhMuc";
+            this.cboDanhMuc.Size = new System.Drawing.Size(165, 21);
+            this.cboDanhMuc.TabIndex = 7;
+            // 
+            // lblDanhMuc
+            // 
+            this.lblDanhMuc.AutoSize = true;
+            this.lblDanhMuc.Location = new System.Drawing.Point(198, 60);
+            this.lblDanhMuc.Name = "lblDanhMuc";
+            this.lblDanhMuc.Size = new System.Drawing.Size(59, 13);
+            this.lblDanhMuc.TabIndex = 6;
+            this.lblDanhMuc.Text = "Danh mục:";
+            // 
+            // txtGiaBan
+            // 
+            this.txtGiaBan.Location = new System.Drawing.Point(72, 57);
+            this.txtGiaBan.Name = "txtGiaBan";
+            this.txtGiaBan.Size = new System.Drawing.Size(110, 20);
+            this.txtGiaBan.TabIndex = 5;
+            // 
+            // lblGiaBan
+            // 
+            this.lblGiaBan.AutoSize = true;
+            this.lblGiaBan.Location = new System.Drawing.Point(14, 60);
+            this.lblGiaBan.Name = "lblGiaBan";
+            this.lblGiaBan.Size = new System.Drawing.Size(47, 13);
+            this.lblGiaBan.TabIndex = 4;
+            this.lblGiaBan.Text = "Giá bán:";
+            // 
+            // txtTenMon
+            // 
+            this.txtTenMon.Location = new System.Drawing.Point(228, 25);
+            this.txtTenMon.Name = "txtTenMon";
+            this.txtTenMon.Size = new System.Drawing.Size(318, 20);
+            this.txtTenMon.TabIndex = 3;
+            // 
+            // lblTenMon
+            // 
+            this.lblTenMon.AutoSize = true;
+            this.lblTenMon.Location = new System.Drawing.Point(166, 28);
+            this.lblTenMon.Name = "lblTenMon";
+            this.lblTenMon.Size = new System.Drawing.Size(52, 13);
+            this.lblTenMon.TabIndex = 2;
+            this.lblTenMon.Text = "Tên món:";
+            // 
+            // txtMaMon
+            // 
+            this.txtMaMon.Enabled = false;
+            this.txtMaMon.Location = new System.Drawing.Point(72, 25);
+            this.txtMaMon.Name = "txtMaMon";
+            this.txtMaMon.ReadOnly = true;
+            this.txtMaMon.Size = new System.Drawing.Size(80, 20);
+            this.txtMaMon.TabIndex = 1;
+            // 
+            // lblMaMon
+            // 
+            this.lblMaMon.AutoSize = true;
+            this.lblMaMon.Location = new System.Drawing.Point(14, 28);
+            this.lblMaMon.Name = "lblMaMon";
+            this.lblMaMon.Size = new System.Drawing.Size(48, 13);
+            this.lblMaMon.TabIndex = 0;
+            this.lblMaMon.Text = "Mã món:";
             // 
             // grpCongThuc
             // 
@@ -253,67 +254,15 @@ namespace CoffeeShopWinForms
             this.grpCongThuc.TabStop = false;
             this.grpCongThuc.Text = "Công thức nguyên liệu của món đang chọn";
             // 
-            // lblMonDangChon
+            // btnDong
             // 
-            this.lblMonDangChon.Location = new System.Drawing.Point(14, 26);
-            this.lblMonDangChon.Name = "lblMonDangChon";
-            this.lblMonDangChon.Size = new System.Drawing.Size(356, 16);
-            this.lblMonDangChon.TabIndex = 0;
-            this.lblMonDangChon.Text = "Món đang chọn: (chưa chọn)";
-            // 
-            // lblNguyenLieu
-            // 
-            this.lblNguyenLieu.AutoSize = true;
-            this.lblNguyenLieu.Location = new System.Drawing.Point(14, 59);
-            this.lblNguyenLieu.Name = "lblNguyenLieu";
-            this.lblNguyenLieu.Size = new System.Drawing.Size(70, 13);
-            this.lblNguyenLieu.TabIndex = 1;
-            this.lblNguyenLieu.Text = "Nguyên liệu:";
-            // 
-            // cboNguyenLieu
-            // 
-            this.cboNguyenLieu.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cboNguyenLieu.FormattingEnabled = true;
-            this.cboNguyenLieu.Location = new System.Drawing.Point(96, 56);
-            this.cboNguyenLieu.Name = "cboNguyenLieu";
-            this.cboNguyenLieu.Size = new System.Drawing.Size(274, 21);
-            this.cboNguyenLieu.TabIndex = 2;
-            // 
-            // lblDinhLuong
-            // 
-            this.lblDinhLuong.AutoSize = true;
-            this.lblDinhLuong.Location = new System.Drawing.Point(14, 92);
-            this.lblDinhLuong.Name = "lblDinhLuong";
-            this.lblDinhLuong.Size = new System.Drawing.Size(65, 13);
-            this.lblDinhLuong.TabIndex = 3;
-            this.lblDinhLuong.Text = "Định lượng:";
-            // 
-            // txtDinhLuong
-            // 
-            this.txtDinhLuong.Location = new System.Drawing.Point(96, 89);
-            this.txtDinhLuong.Name = "txtDinhLuong";
-            this.txtDinhLuong.Size = new System.Drawing.Size(274, 20);
-            this.txtDinhLuong.TabIndex = 4;
-            // 
-            // btnThemCongThuc
-            // 
-            this.btnThemCongThuc.Location = new System.Drawing.Point(14, 123);
-            this.btnThemCongThuc.Name = "btnThemCongThuc";
-            this.btnThemCongThuc.Size = new System.Drawing.Size(172, 30);
-            this.btnThemCongThuc.TabIndex = 5;
-            this.btnThemCongThuc.Text = "Thêm/Cập nhật";
-            this.btnThemCongThuc.UseVisualStyleBackColor = true;
-            this.btnThemCongThuc.Click += new System.EventHandler(this.btnThemCongThuc_Click);
-            // 
-            // btnXoaCongThuc
-            // 
-            this.btnXoaCongThuc.Location = new System.Drawing.Point(198, 123);
-            this.btnXoaCongThuc.Name = "btnXoaCongThuc";
-            this.btnXoaCongThuc.Size = new System.Drawing.Size(172, 30);
-            this.btnXoaCongThuc.TabIndex = 6;
-            this.btnXoaCongThuc.Text = "Xóa dòng chọn";
-            this.btnXoaCongThuc.UseVisualStyleBackColor = true;
-            this.btnXoaCongThuc.Click += new System.EventHandler(this.btnXoaCongThuc_Click);
+            this.btnDong.Location = new System.Drawing.Point(250, 520);
+            this.btnDong.Name = "btnDong";
+            this.btnDong.Size = new System.Drawing.Size(120, 32);
+            this.btnDong.TabIndex = 8;
+            this.btnDong.Text = "Đóng";
+            this.btnDong.UseVisualStyleBackColor = true;
+            this.btnDong.Click += new System.EventHandler(this.btnDong_Click);
             // 
             // dgvCongThuc
             // 
@@ -329,15 +278,67 @@ namespace CoffeeShopWinForms
             this.dgvCongThuc.Size = new System.Drawing.Size(356, 342);
             this.dgvCongThuc.TabIndex = 7;
             // 
-            // btnDong
+            // btnXoaCongThuc
             // 
-            this.btnDong.Location = new System.Drawing.Point(250, 520);
-            this.btnDong.Name = "btnDong";
-            this.btnDong.Size = new System.Drawing.Size(120, 32);
-            this.btnDong.TabIndex = 8;
-            this.btnDong.Text = "Đóng";
-            this.btnDong.UseVisualStyleBackColor = true;
-            this.btnDong.Click += new System.EventHandler(this.btnDong_Click);
+            this.btnXoaCongThuc.Location = new System.Drawing.Point(198, 123);
+            this.btnXoaCongThuc.Name = "btnXoaCongThuc";
+            this.btnXoaCongThuc.Size = new System.Drawing.Size(172, 30);
+            this.btnXoaCongThuc.TabIndex = 6;
+            this.btnXoaCongThuc.Text = "Xóa dòng chọn";
+            this.btnXoaCongThuc.UseVisualStyleBackColor = true;
+            this.btnXoaCongThuc.Click += new System.EventHandler(this.btnXoaCongThuc_Click);
+            // 
+            // btnThemCongThuc
+            // 
+            this.btnThemCongThuc.Location = new System.Drawing.Point(14, 123);
+            this.btnThemCongThuc.Name = "btnThemCongThuc";
+            this.btnThemCongThuc.Size = new System.Drawing.Size(172, 30);
+            this.btnThemCongThuc.TabIndex = 5;
+            this.btnThemCongThuc.Text = "Thêm/Cập nhật";
+            this.btnThemCongThuc.UseVisualStyleBackColor = true;
+            this.btnThemCongThuc.Click += new System.EventHandler(this.btnThemCongThuc_Click);
+            // 
+            // txtDinhLuong
+            // 
+            this.txtDinhLuong.Location = new System.Drawing.Point(96, 89);
+            this.txtDinhLuong.Name = "txtDinhLuong";
+            this.txtDinhLuong.Size = new System.Drawing.Size(274, 20);
+            this.txtDinhLuong.TabIndex = 4;
+            // 
+            // lblDinhLuong
+            // 
+            this.lblDinhLuong.AutoSize = true;
+            this.lblDinhLuong.Location = new System.Drawing.Point(14, 92);
+            this.lblDinhLuong.Name = "lblDinhLuong";
+            this.lblDinhLuong.Size = new System.Drawing.Size(61, 13);
+            this.lblDinhLuong.TabIndex = 3;
+            this.lblDinhLuong.Text = "Định lượng:";
+            // 
+            // cboNguyenLieu
+            // 
+            this.cboNguyenLieu.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cboNguyenLieu.FormattingEnabled = true;
+            this.cboNguyenLieu.Location = new System.Drawing.Point(96, 56);
+            this.cboNguyenLieu.Name = "cboNguyenLieu";
+            this.cboNguyenLieu.Size = new System.Drawing.Size(274, 21);
+            this.cboNguyenLieu.TabIndex = 2;
+            // 
+            // lblNguyenLieu
+            // 
+            this.lblNguyenLieu.AutoSize = true;
+            this.lblNguyenLieu.Location = new System.Drawing.Point(14, 59);
+            this.lblNguyenLieu.Name = "lblNguyenLieu";
+            this.lblNguyenLieu.Size = new System.Drawing.Size(66, 13);
+            this.lblNguyenLieu.TabIndex = 1;
+            this.lblNguyenLieu.Text = "Nguyên liệu:";
+            // 
+            // lblMonDangChon
+            // 
+            this.lblMonDangChon.Location = new System.Drawing.Point(14, 26);
+            this.lblMonDangChon.Name = "lblMonDangChon";
+            this.lblMonDangChon.Size = new System.Drawing.Size(356, 16);
+            this.lblMonDangChon.TabIndex = 0;
+            this.lblMonDangChon.Text = "Món đang chọn: (chưa chọn)";
             // 
             // frmAdminMenu
             // 

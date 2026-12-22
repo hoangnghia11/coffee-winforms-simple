@@ -1,6 +1,8 @@
 using System;
 using System.Data;
 using System.Data.SqlClient;
+using System.Globalization;
+using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
 namespace CoffeeShopWinForms
@@ -25,8 +27,8 @@ namespace CoffeeShopWinForms
         {
             try
             {
-                using (SqlConnection conn = new SqlConnection(DbConnection.ConnStr))
-                {
+                SqlConnection conn = new SqlConnection(DbConnection.ConnStr);
+                
                     string sql = "SELECT id, name FROM categories ORDER BY id";
                     using (SqlDataAdapter da = new SqlDataAdapter(sql, conn))
                     {
@@ -36,30 +38,25 @@ namespace CoffeeShopWinForms
                         cboDanhMuc.DisplayMember = "name";
                         cboDanhMuc.ValueMember = "id";
                     }
-                }
+                
             }
             catch (Exception ex)
             {
                 MessageBox.Show("Lỗi tải danh mục: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-
+        private string chuanhoa(string s)
+        {
+            s = s.Trim();
+            s = Regex.Replace(s, @"\s+", " ");
+            s = s.ToLower();
+            return CultureInfo.CurrentCulture.TextInfo.ToTitleCase(s);
+        }
         private void LoadNguyenLieu()
         {
             try
             {
-                //using (SqlConnection conn = new SqlConnection(DbConnection.ConnStr))
-                //{
-                //    string sql = "SELECT id, name + N' (' + unit + N')' AS display_name FROM ingredients ORDER BY id";
-                //    using (SqlDataAdapter da = new SqlDataAdapter(sql, conn))
-                //    {
-                //        DataTable dt = new DataTable();
-                //        da.Fill(dt);
-                //        cboNguyenLieu.DataSource = dt;
-                //        cboNguyenLieu.DisplayMember = "display_name";
-                //        cboNguyenLieu.ValueMember = "id";
-                //    }
-                //}
+                
 
 
                 SqlConnection conn = new SqlConnection(DbConnection.ConnStr);
@@ -82,7 +79,7 @@ namespace CoffeeShopWinForms
         {
             try
             {
-                string tuKhoa = txtTimMon.Text.Trim();
+                string tuKhoa = chuanhoa(txtTimMon.Text);
                 string sql = @"SELECT P.id AS [Mã],
                                       P.name AS [Tên món],
                                       C.name AS [Danh mục],
@@ -98,8 +95,8 @@ namespace CoffeeShopWinForms
                 }
                 sql = sql + " ORDER BY P.id";
 
-                using (SqlConnection conn = new SqlConnection(DbConnection.ConnStr))
-                {
+                SqlConnection conn = new SqlConnection(DbConnection.ConnStr);
+                
                     using (SqlCommand cmd = new SqlCommand(sql, conn))
                     {
                         if (tuKhoa != "")
@@ -119,7 +116,7 @@ namespace CoffeeShopWinForms
                             }
                         }
                     }
-                }
+                
             }
             catch (Exception ex)
             {
@@ -137,8 +134,8 @@ namespace CoffeeShopWinForms
 
             try
             {
-                using (SqlConnection conn = new SqlConnection(DbConnection.ConnStr))
-                {
+                SqlConnection conn = new SqlConnection(DbConnection.ConnStr);
+                
                     string sql = @"SELECT R.id AS [Mã],
                                           I.name AS [Nguyên liệu],
                                           R.quantity_required AS [Định lượng],
@@ -157,7 +154,7 @@ namespace CoffeeShopWinForms
                             dgvCongThuc.DataSource = dt;
                         }
                     }
-                }
+                
             }
             catch (Exception ex)
             {
@@ -238,7 +235,8 @@ namespace CoffeeShopWinForms
 
         private void btnThem_Click(object sender, EventArgs e)
         {
-            string tenMon = txtTenMon.Text.Trim();
+
+            string tenMon = chuanhoa(txtTenMon.Text);
             if (tenMon == "")
             {
                 MessageBox.Show("Vui lòng nhập tên món!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -302,7 +300,7 @@ namespace CoffeeShopWinForms
                 return;
             }
 
-            string tenMon = txtTenMon.Text.Trim();
+            string tenMon = chuanhoa(txtTenMon.Text);
             if (tenMon == "")
             {
                 MessageBox.Show("Vui lòng nhập tên món!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);

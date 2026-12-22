@@ -1,6 +1,8 @@
 using System;
 using System.Data;
 using System.Data.SqlClient;
+using System.Globalization;
+using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
 namespace CoffeeShopWinForms
@@ -21,22 +23,20 @@ namespace CoffeeShopWinForms
         {
             try
             {
-                using (SqlConnection conn = new SqlConnection(DbConnection.ConnStr))
-                {
-                    string sql = @"SELECT id AS [ID],
-                                          code AS [Mã giảm giá],
-                                          discount_percent AS [Giảm (%)],
-                                          description AS [Mô tả],
-                                          created_at AS [Ngày tạo]
-                                   FROM vouchers
-                                   ORDER BY id DESC";
-                    using (SqlDataAdapter da = new SqlDataAdapter(sql, conn))
-                    {
-                        DataTable dt = new DataTable();
-                        da.Fill(dt);
-                        dgvVoucher.DataSource = dt;
-                    }
-                }
+                SqlConnection conn = new SqlConnection(DbConnection.ConnStr);
+                string sql = @"SELECT id AS [ID],
+                code AS [Mã giảm giá],
+                discount_percent AS [Giảm (%)],
+                description AS [Mô tả],
+                created_at AS [Ngày tạo]
+                FROM vouchers
+                ORDER BY id DESC";
+                SqlDataAdapter da = new SqlDataAdapter(sql, conn);
+                DataTable dt = new DataTable();
+                da.Fill(dt);
+               
+                dgvVoucher.DataSource = dt;
+                
             }
             catch (Exception ex)
             {
@@ -102,10 +102,17 @@ namespace CoffeeShopWinForms
                 txtMoTa.Clear();
             }
         }
-
+        private string chuanhoa(string s)
+        {
+            s = s.Trim();
+            s = Regex.Replace(s, @"\s+", " ");
+            s = s.ToLower();
+            return CultureInfo.CurrentCulture.TextInfo.ToTitleCase(s);
+        }
         private void btnThem_Click(object sender, EventArgs e)
         {
             string code = txtMaCode.Text.Trim().ToUpper();
+            txtMoTa.Text = chuanhoa(txtMoTa.Text);
             if (code == "")
             {
                 MessageBox.Show("Vui lòng nhập mã giảm giá!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -114,17 +121,17 @@ namespace CoffeeShopWinForms
             }
 
             int phanTram = Convert.ToInt32(numPhanTram.Value);
-            string moTa = txtMoTa.Text.Trim();
+            string moTa = txtMoTa.Text;
 
             try
             {
-                using (SqlConnection conn = new SqlConnection(DbConnection.ConnStr))
-                {
+                SqlConnection conn = new SqlConnection(DbConnection.ConnStr);
+                
                     conn.Open();
 
                     string checkSql = "SELECT COUNT(*) FROM vouchers WHERE code = @Code";
-                    using (SqlCommand cmdCheck = new SqlCommand(checkSql, conn))
-                    {
+                SqlCommand cmdCheck = new SqlCommand(checkSql, conn);
+                    
                         cmdCheck.Parameters.AddWithValue("@Code", code);
                         int tonTai = Convert.ToInt32(cmdCheck.ExecuteScalar());
                         if (tonTai > 0)
@@ -132,12 +139,12 @@ namespace CoffeeShopWinForms
                             MessageBox.Show("Mã giảm giá '" + code + "' đã tồn tại!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return;
                         }
-                    }
+                    
 
                     string sql = @"INSERT INTO vouchers (code, discount_percent, description, created_at)
                                    VALUES (@Code, @DiscountPercent, @Description, GETDATE())";
-                    using (SqlCommand cmd = new SqlCommand(sql, conn))
-                    {
+                    SqlCommand cmd = new SqlCommand(sql, conn);
+                    
                         cmd.Parameters.AddWithValue("@Code", code);
                         cmd.Parameters.AddWithValue("@DiscountPercent", phanTram);
                         if (moTa == "")
@@ -149,10 +156,7 @@ namespace CoffeeShopWinForms
                             cmd.Parameters.AddWithValue("@Description", moTa);
                         }
                         cmd.ExecuteNonQuery();
-                    }
-                }
-
-                MessageBox.Show("Thêm mã giảm giá thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                                MessageBox.Show("Thêm mã giảm giá thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadVouchers();
                 LamMoiOThongTin();
             }
@@ -279,6 +283,20 @@ namespace CoffeeShopWinForms
         private void btnDong_Click(object sender, EventArgs e)
         {
             this.Close();
+        }
+
+        private void dgvVoucher_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+            
+        }
+
+        private void dgvVoucher_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.Value is DateTime dt)
+            {
+                e.Value = dt.ToString("dd/MM/yyyy");
+                e.FormattingApplied = true;
+            }
         }
     }
 }

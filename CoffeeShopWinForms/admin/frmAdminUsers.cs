@@ -1,6 +1,8 @@
 using System;
 using System.Data;
 using System.Data.SqlClient;
+using System.Globalization;
+using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
 namespace CoffeeShopWinForms
@@ -11,7 +13,13 @@ namespace CoffeeShopWinForms
         {
             InitializeComponent();
         }
-
+        private string chuanhoa(string s)
+        {
+            s = s.Trim();
+            s = Regex.Replace(s, @"\s+", " ");
+            s = s.ToLower();
+            return CultureInfo.CurrentCulture.TextInfo.ToTitleCase(s);
+        }
         private void frmAdminUsers_Load(object sender, EventArgs e)
         {
             if (cboVaiTro.Items.Count > 1)
@@ -89,7 +97,7 @@ namespace CoffeeShopWinForms
 
         private void btnThem_Click(object sender, EventArgs e)
         {
-            string hoTen = txtHoTen.Text.Trim();
+            string hoTen = chuanhoa(txtHoTen.Text);
             string tenDangNhap = txtTenDangNhap.Text.Trim();
             string matKhau = txtMatKhau.Text.Trim();
 
@@ -309,7 +317,7 @@ namespace CoffeeShopWinForms
 
         private void btnTimKiem_Click(object sender, EventArgs e)
         {
-            LoadNhanVien(txtTimKiem.Text.Trim());
+            LoadNhanVien(chuanhoa(txtTimKiem.Text));
         }
 
         private void dgvNhanVien_CellClick(object sender, DataGridViewCellEventArgs e)
