@@ -273,7 +273,7 @@
             this.btnHuyDon.Name = "btnHuyDon";
             this.btnHuyDon.Size = new System.Drawing.Size(160, 34);
             this.btnHuyDon.TabIndex = 4;
-            this.btnHuyDon.Text = "Hủy đơn & Hoàn kho";
+            this.btnHuyDon.Text = "Hủy đơn && Hoàn kho";
             this.btnHuyDon.UseVisualStyleBackColor = true;
             this.btnHuyDon.Click += new System.EventHandler(this.btnHuyDon_Click);
             // 

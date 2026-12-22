@@ -1,4 +1,4 @@
-namespace CoffeeShopWinForms
+﻿namespace CoffeeShopWinForms
 {
     partial class frmAdminIndex
     {
@@ -119,7 +119,7 @@ namespace CoffeeShopWinForms
             this.btnQuanLyMon.Name = "btnQuanLyMon";
             this.btnQuanLyMon.Size = new System.Drawing.Size(230, 54);
             this.btnQuanLyMon.TabIndex = 0;
-            this.btnQuanLyMon.Text = "1. Quản lý Thực đơn & Công thức";
+            this.btnQuanLyMon.Text = "1. Quản lý Thực đơn && Công thức";
             this.btnQuanLyMon.UseVisualStyleBackColor = true;
             this.btnQuanLyMon.Click += new System.EventHandler(this.btnQuanLyMon_Click);
             // 
