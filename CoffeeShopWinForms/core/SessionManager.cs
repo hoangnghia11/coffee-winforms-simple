@@ -50,7 +50,7 @@ namespace CoffeeShopWinForms
         {
             maCaCu = 0;
             tenNhanVienCu = "";
-            gioBatDauCu = DateTime.Now;
+            gioBatDauCu = DateTime.MinValue;
 
             try
             {

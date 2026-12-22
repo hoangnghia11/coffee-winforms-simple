@@ -55,7 +55,7 @@
             this.grpThongTinNV.Size = new System.Drawing.Size(366, 178);
             this.grpThongTinNV.TabIndex = 0;
             this.grpThongTinNV.TabStop = false;
-            this.grpThongTinNV.Text = "Thông tin nhân viên & ca làm việc";
+            this.grpThongTinNV.Text = "Thông tin nhân viên && ca làm việc";
             // 
             // lblDoanhThuHomNay
             // 

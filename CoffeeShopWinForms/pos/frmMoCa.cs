@@ -16,7 +16,7 @@ namespace CoffeeShopWinForms
 
             int maCaCu = 0;
             string tenNhanVienCu = "";
-            DateTime gioBatDauCu = DateTime.Now;
+            DateTime gioBatDauCu = DateTime.MinValue;
             if (SessionManager.CoCaNguoiKhacDangMo(out maCaCu, out tenNhanVienCu, out gioBatDauCu))
             {
                 lblCanhBaoCaCu.Text = "Phát hiện ca #" + maCaCu + " của " + tenNhanVienCu + " (" + gioBatDauCu.ToString("dd/MM HH:mm") + ") chưa chốt. Xác nhận mở ca sẽ tự động chốt ca cũ bằng tiền bàn giao này.";

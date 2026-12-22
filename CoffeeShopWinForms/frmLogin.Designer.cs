@@ -1,4 +1,4 @@
-namespace CoffeeShopWinForms
+﻿namespace CoffeeShopWinForms
 {
     partial class frmLogin
     {
@@ -13,10 +13,11 @@ namespace CoffeeShopWinForms
             base.Dispose(disposing);
         }
 
+        #region Windows Form Designer generated code
+
         private void InitializeComponent()
         {
             this.grpDangNhap = new System.Windows.Forms.GroupBox();
-            this.lblGoiY = new System.Windows.Forms.Label();
             this.btnThoat = new System.Windows.Forms.Button();
             this.btnDangNhap = new System.Windows.Forms.Button();
             this.txtMatKhau = new System.Windows.Forms.TextBox();
@@ -29,7 +30,6 @@ namespace CoffeeShopWinForms
             // 
             // grpDangNhap
             // 
-            this.grpDangNhap.Controls.Add(this.lblGoiY);
             this.grpDangNhap.Controls.Add(this.btnThoat);
             this.grpDangNhap.Controls.Add(this.btnDangNhap);
             this.grpDangNhap.Controls.Add(this.txtMatKhau);
@@ -39,20 +39,10 @@ namespace CoffeeShopWinForms
             this.grpDangNhap.Controls.Add(this.lblTieuDe);
             this.grpDangNhap.Location = new System.Drawing.Point(12, 12);
             this.grpDangNhap.Name = "grpDangNhap";
-            this.grpDangNhap.Size = new System.Drawing.Size(396, 236);
+            this.grpDangNhap.Size = new System.Drawing.Size(396, 198);
             this.grpDangNhap.TabIndex = 0;
             this.grpDangNhap.TabStop = false;
             this.grpDangNhap.Text = "Đăng nhập hệ thống";
-            // 
-            // lblGoiY
-            // 
-            this.lblGoiY.Location = new System.Drawing.Point(15, 198);
-            this.lblGoiY.Name = "lblGoiY";
-            this.lblGoiY.Size = new System.Drawing.Size(366, 20);
-            this.lblGoiY.TabIndex = 7;
-            this.lblGoiY.Text = "Tài khoản mẫu: admin / staff / thukho | MK: 123456";
-            this.lblGoiY.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            this.lblGoiY.Visible = false;
             // 
             // btnThoat
             // 
@@ -121,7 +111,7 @@ namespace CoffeeShopWinForms
             this.AcceptButton = this.btnDangNhap;
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(420, 260);
+            this.ClientSize = new System.Drawing.Size(420, 222);
             this.Controls.Add(this.grpDangNhap);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
@@ -134,6 +124,8 @@ namespace CoffeeShopWinForms
 
         }
 
+        #endregion
+
         private System.Windows.Forms.GroupBox grpDangNhap;
         private System.Windows.Forms.Label lblTieuDe;
         private System.Windows.Forms.Label lblTenDangNhap;
@@ -142,6 +134,5 @@ namespace CoffeeShopWinForms
         private System.Windows.Forms.TextBox txtMatKhau;
         private System.Windows.Forms.Button btnDangNhap;
         private System.Windows.Forms.Button btnThoat;
-        private System.Windows.Forms.Label lblGoiY;
     }
 }
