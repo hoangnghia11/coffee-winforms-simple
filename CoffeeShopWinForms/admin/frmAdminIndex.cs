@@ -58,5 +58,10 @@ namespace CoffeeShopWinForms
         {
             this.Close();
         }
+
+        private void frmAdminIndex_Load(object sender, EventArgs e)
+        {
+
+        }
     }
 }

@@ -48,18 +48,29 @@ namespace CoffeeShopWinForms
         {
             try
             {
-                using (SqlConnection conn = new SqlConnection(DbConnection.ConnStr))
-                {
-                    string sql = "SELECT id, name + N' (' + unit + N')' AS display_name FROM ingredients ORDER BY id";
-                    using (SqlDataAdapter da = new SqlDataAdapter(sql, conn))
-                    {
-                        DataTable dt = new DataTable();
-                        da.Fill(dt);
-                        cboNguyenLieu.DataSource = dt;
-                        cboNguyenLieu.DisplayMember = "display_name";
-                        cboNguyenLieu.ValueMember = "id";
-                    }
-                }
+                //using (SqlConnection conn = new SqlConnection(DbConnection.ConnStr))
+                //{
+                //    string sql = "SELECT id, name + N' (' + unit + N')' AS display_name FROM ingredients ORDER BY id";
+                //    using (SqlDataAdapter da = new SqlDataAdapter(sql, conn))
+                //    {
+                //        DataTable dt = new DataTable();
+                //        da.Fill(dt);
+                //        cboNguyenLieu.DataSource = dt;
+                //        cboNguyenLieu.DisplayMember = "display_name";
+                //        cboNguyenLieu.ValueMember = "id";
+                //    }
+                //}
+
+
+                SqlConnection conn = new SqlConnection(DbConnection.ConnStr);
+                string sql = "SELECT id, name + N' (' + unit + N')' AS display_name FROM ingredients ORDER BY id";
+                SqlDataAdapter da = new SqlDataAdapter(sql, conn);
+                DataTable dt = new DataTable();
+                da.Fill(dt);
+                cboNguyenLieu.DataSource = dt;
+                cboNguyenLieu.DisplayMember = "display_name";
+                cboNguyenLieu.ValueMember = "id";
+
             }
             catch (Exception ex)
             {
