@@ -53,55 +53,15 @@ namespace CoffeeShopWinForms
             this.grpChucNang.TabStop = false;
             this.grpChucNang.Text = "Danh mục chức năng quản trị";
             // 
-            // btnQuanLyMon
+            // btnBaoCaoDoanhThu
             // 
-            this.btnQuanLyMon.Location = new System.Drawing.Point(20, 30);
-            this.btnQuanLyMon.Name = "btnQuanLyMon";
-            this.btnQuanLyMon.Size = new System.Drawing.Size(230, 54);
-            this.btnQuanLyMon.TabIndex = 0;
-            this.btnQuanLyMon.Text = "1. Quản lý Thực đơn & Công thức";
-            this.btnQuanLyMon.UseVisualStyleBackColor = true;
-            this.btnQuanLyMon.Click += new System.EventHandler(this.btnQuanLyMon_Click);
-            // 
-            // btnQuanLyDonHang
-            // 
-            this.btnQuanLyDonHang.Location = new System.Drawing.Point(266, 30);
-            this.btnQuanLyDonHang.Name = "btnQuanLyDonHang";
-            this.btnQuanLyDonHang.Size = new System.Drawing.Size(230, 54);
-            this.btnQuanLyDonHang.TabIndex = 1;
-            this.btnQuanLyDonHang.Text = "2. Quản lý Đơn hàng";
-            this.btnQuanLyDonHang.UseVisualStyleBackColor = true;
-            this.btnQuanLyDonHang.Click += new System.EventHandler(this.btnQuanLyDonHang_Click);
-            // 
-            // btnQuanLyVoucher
-            // 
-            this.btnQuanLyVoucher.Location = new System.Drawing.Point(20, 98);
-            this.btnQuanLyVoucher.Name = "btnQuanLyVoucher";
-            this.btnQuanLyVoucher.Size = new System.Drawing.Size(230, 54);
-            this.btnQuanLyVoucher.TabIndex = 2;
-            this.btnQuanLyVoucher.Text = "3. Quản lý Mã giảm giá";
-            this.btnQuanLyVoucher.UseVisualStyleBackColor = true;
-            this.btnQuanLyVoucher.Click += new System.EventHandler(this.btnQuanLyVoucher_Click);
-            // 
-            // btnKiemSoatTienCa
-            // 
-            this.btnKiemSoatTienCa.Location = new System.Drawing.Point(266, 98);
-            this.btnKiemSoatTienCa.Name = "btnKiemSoatTienCa";
-            this.btnKiemSoatTienCa.Size = new System.Drawing.Size(230, 54);
-            this.btnKiemSoatTienCa.TabIndex = 3;
-            this.btnKiemSoatTienCa.Text = "4. Kiểm soát Tiền ca";
-            this.btnKiemSoatTienCa.UseVisualStyleBackColor = true;
-            this.btnKiemSoatTienCa.Click += new System.EventHandler(this.btnKiemSoatTienCa_Click);
-            // 
-            // btnQuanLyPhanCa
-            // 
-            this.btnQuanLyPhanCa.Location = new System.Drawing.Point(20, 166);
-            this.btnQuanLyPhanCa.Name = "btnQuanLyPhanCa";
-            this.btnQuanLyPhanCa.Size = new System.Drawing.Size(230, 54);
-            this.btnQuanLyPhanCa.TabIndex = 4;
-            this.btnQuanLyPhanCa.Text = "5. Quản lý Phân ca";
-            this.btnQuanLyPhanCa.UseVisualStyleBackColor = true;
-            this.btnQuanLyPhanCa.Click += new System.EventHandler(this.btnQuanLyPhanCa_Click);
+            this.btnBaoCaoDoanhThu.Location = new System.Drawing.Point(20, 234);
+            this.btnBaoCaoDoanhThu.Name = "btnBaoCaoDoanhThu";
+            this.btnBaoCaoDoanhThu.Size = new System.Drawing.Size(476, 54);
+            this.btnBaoCaoDoanhThu.TabIndex = 6;
+            this.btnBaoCaoDoanhThu.Text = "7. Báo cáo Doanh thu";
+            this.btnBaoCaoDoanhThu.UseVisualStyleBackColor = true;
+            this.btnBaoCaoDoanhThu.Click += new System.EventHandler(this.btnBaoCaoDoanhThu_Click);
             // 
             // btnQuanLyNhanVien
             // 
@@ -113,15 +73,55 @@ namespace CoffeeShopWinForms
             this.btnQuanLyNhanVien.UseVisualStyleBackColor = true;
             this.btnQuanLyNhanVien.Click += new System.EventHandler(this.btnQuanLyNhanVien_Click);
             // 
-            // btnBaoCaoDoanhThu
+            // btnQuanLyPhanCa
             // 
-            this.btnBaoCaoDoanhThu.Location = new System.Drawing.Point(20, 234);
-            this.btnBaoCaoDoanhThu.Name = "btnBaoCaoDoanhThu";
-            this.btnBaoCaoDoanhThu.Size = new System.Drawing.Size(476, 54);
-            this.btnBaoCaoDoanhThu.TabIndex = 6;
-            this.btnBaoCaoDoanhThu.Text = "7. Báo cáo Doanh thu";
-            this.btnBaoCaoDoanhThu.UseVisualStyleBackColor = true;
-            this.btnBaoCaoDoanhThu.Click += new System.EventHandler(this.btnBaoCaoDoanhThu_Click);
+            this.btnQuanLyPhanCa.Location = new System.Drawing.Point(20, 166);
+            this.btnQuanLyPhanCa.Name = "btnQuanLyPhanCa";
+            this.btnQuanLyPhanCa.Size = new System.Drawing.Size(230, 54);
+            this.btnQuanLyPhanCa.TabIndex = 4;
+            this.btnQuanLyPhanCa.Text = "5. Quản lý Phân ca";
+            this.btnQuanLyPhanCa.UseVisualStyleBackColor = true;
+            this.btnQuanLyPhanCa.Click += new System.EventHandler(this.btnQuanLyPhanCa_Click);
+            // 
+            // btnKiemSoatTienCa
+            // 
+            this.btnKiemSoatTienCa.Location = new System.Drawing.Point(266, 98);
+            this.btnKiemSoatTienCa.Name = "btnKiemSoatTienCa";
+            this.btnKiemSoatTienCa.Size = new System.Drawing.Size(230, 54);
+            this.btnKiemSoatTienCa.TabIndex = 3;
+            this.btnKiemSoatTienCa.Text = "4. Kiểm soát Tiền ca";
+            this.btnKiemSoatTienCa.UseVisualStyleBackColor = true;
+            this.btnKiemSoatTienCa.Click += new System.EventHandler(this.btnKiemSoatTienCa_Click);
+            // 
+            // btnQuanLyVoucher
+            // 
+            this.btnQuanLyVoucher.Location = new System.Drawing.Point(20, 98);
+            this.btnQuanLyVoucher.Name = "btnQuanLyVoucher";
+            this.btnQuanLyVoucher.Size = new System.Drawing.Size(230, 54);
+            this.btnQuanLyVoucher.TabIndex = 2;
+            this.btnQuanLyVoucher.Text = "3. Quản lý Mã giảm giá";
+            this.btnQuanLyVoucher.UseVisualStyleBackColor = true;
+            this.btnQuanLyVoucher.Click += new System.EventHandler(this.btnQuanLyVoucher_Click);
+            // 
+            // btnQuanLyDonHang
+            // 
+            this.btnQuanLyDonHang.Location = new System.Drawing.Point(266, 30);
+            this.btnQuanLyDonHang.Name = "btnQuanLyDonHang";
+            this.btnQuanLyDonHang.Size = new System.Drawing.Size(230, 54);
+            this.btnQuanLyDonHang.TabIndex = 1;
+            this.btnQuanLyDonHang.Text = "2. Quản lý Đơn hàng";
+            this.btnQuanLyDonHang.UseVisualStyleBackColor = true;
+            this.btnQuanLyDonHang.Click += new System.EventHandler(this.btnQuanLyDonHang_Click);
+            // 
+            // btnQuanLyMon
+            // 
+            this.btnQuanLyMon.Location = new System.Drawing.Point(20, 30);
+            this.btnQuanLyMon.Name = "btnQuanLyMon";
+            this.btnQuanLyMon.Size = new System.Drawing.Size(230, 54);
+            this.btnQuanLyMon.TabIndex = 0;
+            this.btnQuanLyMon.Text = "1. Quản lý Thực đơn & Công thức";
+            this.btnQuanLyMon.UseVisualStyleBackColor = true;
+            this.btnQuanLyMon.Click += new System.EventHandler(this.btnQuanLyMon_Click);
             // 
             // btnDong
             // 
@@ -146,6 +146,7 @@ namespace CoffeeShopWinForms
             this.Name = "frmAdminIndex";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "QUẢN TRỊ HỆ THỐNG - NGUYỄN VĂN COFFEE";
+            this.Load += new System.EventHandler(this.frmAdminIndex_Load);
             this.grpChucNang.ResumeLayout(false);
             this.ResumeLayout(false);
 
