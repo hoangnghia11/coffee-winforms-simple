@@ -12,6 +12,8 @@ namespace CoffeeShopWinForms
         public frmAdminMenu()
         {
             InitializeComponent();
+            dgvMonAn.AutoGenerateColumns = false;
+            dgvCongThuc.AutoGenerateColumns = false;
         }
 
         private void frmAdminMenu_Load(object sender, EventArgs e)
@@ -101,11 +103,6 @@ namespace CoffeeShopWinForms
                             DataTable dt = new DataTable();
                             da.Fill(dt);
                             dgvMonAn.DataSource = dt;
-
-                            if (dgvMonAn.Columns["category_id"] != null)
-                            {
-                                dgvMonAn.Columns["category_id"].Visible = false;
-                            }
                         }
                     }
                 }
@@ -179,42 +176,42 @@ namespace CoffeeShopWinForms
 
             DataGridViewRow row = dgvMonAn.Rows[e.RowIndex];
             int maMon = 0;
-            if (row.Cells["Mã"].Value != null)
+            if (row.Cells["colMonMa"].Value != null)
             {
-                int.TryParse(row.Cells["Mã"].Value.ToString(), out maMon);
+                int.TryParse(row.Cells["colMonMa"].Value.ToString(), out maMon);
             }
 
             maMonDangChon = maMon;
             txtMaMon.Text = maMon.ToString();
 
             string tenMon = "";
-            if (row.Cells["Tên món"].Value != null)
+            if (row.Cells["colMonTen"].Value != null)
             {
-                tenMon = row.Cells["Tên món"].Value.ToString();
+                tenMon = row.Cells["colMonTen"].Value.ToString();
             }
             txtTenMon.Text = tenMon;
 
-            if (row.Cells["Giá bán"].Value != null)
+            if (row.Cells["colMonGiaBan"].Value != null)
             {
-                txtGiaBan.Text = row.Cells["Giá bán"].Value.ToString();
+                txtGiaBan.Text = row.Cells["colMonGiaBan"].Value.ToString();
             }
             else
             {
                 txtGiaBan.Clear();
             }
 
-            if (row.Cells["category_id"].Value != null)
+            if (row.Cells["colMonCategoryId"].Value != null)
             {
                 int categoryId = 0;
-                if (int.TryParse(row.Cells["category_id"].Value.ToString(), out categoryId))
+                if (int.TryParse(row.Cells["colMonCategoryId"].Value.ToString(), out categoryId))
                 {
                     cboDanhMuc.SelectedValue = categoryId;
                 }
             }
 
-            if (row.Cells["Đang bán"].Value != null && row.Cells["Đang bán"].Value != DBNull.Value)
+            if (row.Cells["colMonDangBan"].Value != null && row.Cells["colMonDangBan"].Value != DBNull.Value)
             {
-                chkDangBan.Checked = Convert.ToBoolean(row.Cells["Đang bán"].Value);
+                chkDangBan.Checked = Convert.ToBoolean(row.Cells["colMonDangBan"].Value);
             }
             else
             {
@@ -517,9 +514,9 @@ namespace CoffeeShopWinForms
             }
 
             int recipeId = 0;
-            if (dgvCongThuc.CurrentRow.Cells["Mã"].Value != null)
+            if (dgvCongThuc.CurrentRow.Cells["colCtMa"].Value != null)
             {
-                int.TryParse(dgvCongThuc.CurrentRow.Cells["Mã"].Value.ToString(), out recipeId);
+                int.TryParse(dgvCongThuc.CurrentRow.Cells["colCtMa"].Value.ToString(), out recipeId);
             }
             if (recipeId <= 0)
             {

@@ -12,6 +12,7 @@ namespace CoffeeShopWinForms
         public frmWarehouse()
         {
             InitializeComponent();
+            dgvNguyenLieu.AutoGenerateColumns = false;
         }
 
         private void frmWarehouse_Load(object sender, EventArgs e)
@@ -112,25 +113,25 @@ namespace CoffeeShopWinForms
             }
 
             DataGridViewRow row = dgvNguyenLieu.Rows[e.RowIndex];
-            if (row.Cells["Mã"].Value != null && row.Cells["Mã"].Value != DBNull.Value)
+            if (row.Cells["colMa"].Value != null && row.Cells["colMa"].Value != DBNull.Value)
             {
-                txtMaNL.Text = row.Cells["Mã"].Value.ToString();
+                txtMaNL.Text = row.Cells["colMa"].Value.ToString();
             }
-            if (row.Cells["Tên nguyên liệu"].Value != null && row.Cells["Tên nguyên liệu"].Value != DBNull.Value)
+            if (row.Cells["colTenNguyenLieu"].Value != null && row.Cells["colTenNguyenLieu"].Value != DBNull.Value)
             {
-                txtTenNL.Text = row.Cells["Tên nguyên liệu"].Value.ToString();
+                txtTenNL.Text = row.Cells["colTenNguyenLieu"].Value.ToString();
             }
-            if (row.Cells["Đơn vị"].Value != null && row.Cells["Đơn vị"].Value != DBNull.Value)
+            if (row.Cells["colDonVi"].Value != null && row.Cells["colDonVi"].Value != DBNull.Value)
             {
-                txtDonVi.Text = row.Cells["Đơn vị"].Value.ToString();
+                txtDonVi.Text = row.Cells["colDonVi"].Value.ToString();
             }
-            if (row.Cells["Tồn kho"].Value != null && row.Cells["Tồn kho"].Value != DBNull.Value)
+            if (row.Cells["colTonKho"].Value != null && row.Cells["colTonKho"].Value != DBNull.Value)
             {
-                txtTonKho.Text = Convert.ToDecimal(row.Cells["Tồn kho"].Value).ToString("0.##");
+                txtTonKho.Text = Convert.ToDecimal(row.Cells["colTonKho"].Value).ToString("0.##");
             }
-            if (row.Cells["Mức tối thiểu"].Value != null && row.Cells["Mức tối thiểu"].Value != DBNull.Value)
+            if (row.Cells["colMucToiThieu"].Value != null && row.Cells["colMucToiThieu"].Value != DBNull.Value)
             {
-                txtMucToiThieu.Text = Convert.ToDecimal(row.Cells["Mức tối thiểu"].Value).ToString("0.##");
+                txtMucToiThieu.Text = Convert.ToDecimal(row.Cells["colMucToiThieu"].Value).ToString("0.##");
             }
         }
 
@@ -516,7 +517,19 @@ namespace CoffeeShopWinForms
 
         private void btnDangXuat_Click(object sender, EventArgs e)
         {
-            PhienDangNhap.DangXuat();
+            if (SessionManager.LayCaDangMo() > 0)
+            {
+                frmChotCa fChotCa = new frmChotCa();
+                if (fChotCa.ShowDialog() != DialogResult.OK)
+                {
+                    return;
+                }
+            }
+            else
+            {
+                PhienDangNhap.DangXuat();
+            }
+
             this.Close();
         }
 

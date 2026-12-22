@@ -1,4 +1,4 @@
-namespace CoffeeShopWinForms
+﻿namespace CoffeeShopWinForms
 {
     partial class frmWarehouseHistory
     {
@@ -13,8 +13,13 @@ namespace CoffeeShopWinForms
             base.Dispose(disposing);
         }
 
+        #region Windows Form Designer generated code
+
         private void InitializeComponent()
         {
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
             this.grpLoc = new System.Windows.Forms.GroupBox();
             this.btnLamMoi = new System.Windows.Forms.Button();
             this.btnLoc = new System.Windows.Forms.Button();
@@ -25,6 +30,15 @@ namespace CoffeeShopWinForms
             this.dtpTuNgay = new System.Windows.Forms.DateTimePicker();
             this.lblTuNgay = new System.Windows.Forms.Label();
             this.dgvLichSuKho = new System.Windows.Forms.DataGridView();
+            this.colMa = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colThoiGian = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colNguyenLieu = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colLoai = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colSoLuong = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colDonVi = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colChiPhi = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colNguoiThucHien = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colGhiChu = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.lblTongChiPhi = new System.Windows.Forms.Label();
             this.btnDong = new System.Windows.Forms.Button();
             this.grpLoc.SuspendLayout();
@@ -132,6 +146,16 @@ namespace CoffeeShopWinForms
             this.dgvLichSuKho.AllowUserToDeleteRows = false;
             this.dgvLichSuKho.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvLichSuKho.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvLichSuKho.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colMa,
+            this.colThoiGian,
+            this.colNguyenLieu,
+            this.colLoai,
+            this.colSoLuong,
+            this.colDonVi,
+            this.colChiPhi,
+            this.colNguoiThucHien,
+            this.colGhiChu});
             this.dgvLichSuKho.Location = new System.Drawing.Point(12, 86);
             this.dgvLichSuKho.MultiSelect = false;
             this.dgvLichSuKho.Name = "dgvLichSuKho";
@@ -139,6 +163,86 @@ namespace CoffeeShopWinForms
             this.dgvLichSuKho.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvLichSuKho.Size = new System.Drawing.Size(836, 376);
             this.dgvLichSuKho.TabIndex = 1;
+            // 
+            // colMa
+            // 
+            this.colMa.DataPropertyName = "Mã";
+            this.colMa.FillWeight = 48F;
+            this.colMa.HeaderText = "Mã";
+            this.colMa.Name = "colMa";
+            this.colMa.ReadOnly = true;
+            // 
+            // colThoiGian
+            // 
+            this.colThoiGian.DataPropertyName = "Thời gian";
+            dataGridViewCellStyle1.Format = "dd/MM/yyyy HH:mm";
+            this.colThoiGian.DefaultCellStyle = dataGridViewCellStyle1;
+            this.colThoiGian.FillWeight = 115F;
+            this.colThoiGian.HeaderText = "Thời gian";
+            this.colThoiGian.Name = "colThoiGian";
+            this.colThoiGian.ReadOnly = true;
+            // 
+            // colNguyenLieu
+            // 
+            this.colNguyenLieu.DataPropertyName = "Nguyên liệu";
+            this.colNguyenLieu.FillWeight = 130F;
+            this.colNguyenLieu.HeaderText = "Nguyên liệu";
+            this.colNguyenLieu.Name = "colNguyenLieu";
+            this.colNguyenLieu.ReadOnly = true;
+            // 
+            // colLoai
+            // 
+            this.colLoai.DataPropertyName = "Loại";
+            this.colLoai.FillWeight = 78F;
+            this.colLoai.HeaderText = "Loại";
+            this.colLoai.Name = "colLoai";
+            this.colLoai.ReadOnly = true;
+            // 
+            // colSoLuong
+            // 
+            this.colSoLuong.DataPropertyName = "Số lượng";
+            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
+            dataGridViewCellStyle2.Format = "0.##";
+            this.colSoLuong.DefaultCellStyle = dataGridViewCellStyle2;
+            this.colSoLuong.FillWeight = 72F;
+            this.colSoLuong.HeaderText = "Số lượng";
+            this.colSoLuong.Name = "colSoLuong";
+            this.colSoLuong.ReadOnly = true;
+            // 
+            // colDonVi
+            // 
+            this.colDonVi.DataPropertyName = "Đơn vị";
+            this.colDonVi.FillWeight = 60F;
+            this.colDonVi.HeaderText = "Đơn vị";
+            this.colDonVi.Name = "colDonVi";
+            this.colDonVi.ReadOnly = true;
+            // 
+            // colChiPhi
+            // 
+            this.colChiPhi.DataPropertyName = "Chi phí";
+            dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
+            dataGridViewCellStyle3.Format = "#,##0";
+            this.colChiPhi.DefaultCellStyle = dataGridViewCellStyle3;
+            this.colChiPhi.FillWeight = 80F;
+            this.colChiPhi.HeaderText = "Chi phí";
+            this.colChiPhi.Name = "colChiPhi";
+            this.colChiPhi.ReadOnly = true;
+            // 
+            // colNguoiThucHien
+            // 
+            this.colNguoiThucHien.DataPropertyName = "Người thực hiện";
+            this.colNguoiThucHien.FillWeight = 110F;
+            this.colNguoiThucHien.HeaderText = "Người thực hiện";
+            this.colNguoiThucHien.Name = "colNguoiThucHien";
+            this.colNguoiThucHien.ReadOnly = true;
+            // 
+            // colGhiChu
+            // 
+            this.colGhiChu.DataPropertyName = "Ghi chú";
+            this.colGhiChu.FillWeight = 120F;
+            this.colGhiChu.HeaderText = "Ghi chú";
+            this.colGhiChu.Name = "colGhiChu";
+            this.colGhiChu.ReadOnly = true;
             // 
             // lblTongChiPhi
             // 
@@ -182,6 +286,8 @@ namespace CoffeeShopWinForms
 
         }
 
+        #endregion
+
         private System.Windows.Forms.GroupBox grpLoc;
         private System.Windows.Forms.Label lblTuNgay;
         private System.Windows.Forms.DateTimePicker dtpTuNgay;
@@ -192,6 +298,15 @@ namespace CoffeeShopWinForms
         private System.Windows.Forms.Button btnLoc;
         private System.Windows.Forms.Button btnLamMoi;
         private System.Windows.Forms.DataGridView dgvLichSuKho;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colMa;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colThoiGian;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colNguyenLieu;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colLoai;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colSoLuong;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colDonVi;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colChiPhi;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colNguoiThucHien;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colGhiChu;
         private System.Windows.Forms.Label lblTongChiPhi;
         private System.Windows.Forms.Button btnDong;
     }

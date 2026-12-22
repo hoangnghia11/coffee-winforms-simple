@@ -1,4 +1,4 @@
-namespace CoffeeShopWinForms
+﻿namespace CoffeeShopWinForms
 {
     partial class frmAdminUsers
     {
@@ -13,8 +13,11 @@ namespace CoffeeShopWinForms
             base.Dispose(disposing);
         }
 
+        #region Windows Form Designer generated code
+
         private void InitializeComponent()
         {
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
             this.grpThongTin = new System.Windows.Forms.GroupBox();
             this.btnLamMoi = new System.Windows.Forms.Button();
             this.btnXoa = new System.Windows.Forms.Button();
@@ -37,6 +40,13 @@ namespace CoffeeShopWinForms
             this.txtTimKiem = new System.Windows.Forms.TextBox();
             this.lblTim = new System.Windows.Forms.Label();
             this.dgvNhanVien = new System.Windows.Forms.DataGridView();
+            this.colId = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colHoTen = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colTenDangNhap = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colMatKhau = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colVaiTro = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colHoatDong = new System.Windows.Forms.DataGridViewCheckBoxColumn();
+            this.colNgayTao = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.grpThongTin.SuspendLayout();
             this.grpTimKiem.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvNhanVien)).BeginInit();
@@ -260,6 +270,14 @@ namespace CoffeeShopWinForms
             this.dgvNhanVien.AllowUserToDeleteRows = false;
             this.dgvNhanVien.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvNhanVien.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvNhanVien.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colId,
+            this.colHoTen,
+            this.colTenDangNhap,
+            this.colMatKhau,
+            this.colVaiTro,
+            this.colHoatDong,
+            this.colNgayTao});
             this.dgvNhanVien.Location = new System.Drawing.Point(12, 240);
             this.dgvNhanVien.MultiSelect = false;
             this.dgvNhanVien.Name = "dgvNhanVien";
@@ -268,6 +286,64 @@ namespace CoffeeShopWinForms
             this.dgvNhanVien.Size = new System.Drawing.Size(796, 278);
             this.dgvNhanVien.TabIndex = 2;
             this.dgvNhanVien.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvNhanVien_CellClick);
+            // 
+            // colId
+            // 
+            this.colId.DataPropertyName = "ID";
+            this.colId.FillWeight = 45F;
+            this.colId.HeaderText = "ID";
+            this.colId.Name = "colId";
+            this.colId.ReadOnly = true;
+            // 
+            // colHoTen
+            // 
+            this.colHoTen.DataPropertyName = "Họ tên";
+            this.colHoTen.FillWeight = 145F;
+            this.colHoTen.HeaderText = "Họ tên";
+            this.colHoTen.Name = "colHoTen";
+            this.colHoTen.ReadOnly = true;
+            // 
+            // colTenDangNhap
+            // 
+            this.colTenDangNhap.DataPropertyName = "Tên đăng nhập";
+            this.colTenDangNhap.FillWeight = 105F;
+            this.colTenDangNhap.HeaderText = "Tên đăng nhập";
+            this.colTenDangNhap.Name = "colTenDangNhap";
+            this.colTenDangNhap.ReadOnly = true;
+            // 
+            // colMatKhau
+            // 
+            this.colMatKhau.DataPropertyName = "Mật khẩu";
+            this.colMatKhau.FillWeight = 85F;
+            this.colMatKhau.HeaderText = "Mật khẩu";
+            this.colMatKhau.Name = "colMatKhau";
+            this.colMatKhau.ReadOnly = true;
+            // 
+            // colVaiTro
+            // 
+            this.colVaiTro.DataPropertyName = "Vai trò";
+            this.colVaiTro.FillWeight = 75F;
+            this.colVaiTro.HeaderText = "Vai trò";
+            this.colVaiTro.Name = "colVaiTro";
+            this.colVaiTro.ReadOnly = true;
+            // 
+            // colHoatDong
+            // 
+            this.colHoatDong.DataPropertyName = "Hoạt động";
+            this.colHoatDong.FillWeight = 70F;
+            this.colHoatDong.HeaderText = "Hoạt động";
+            this.colHoatDong.Name = "colHoatDong";
+            this.colHoatDong.ReadOnly = true;
+            // 
+            // colNgayTao
+            // 
+            this.colNgayTao.DataPropertyName = "Ngày tạo";
+            dataGridViewCellStyle1.Format = "dd/MM/yyyy HH:mm";
+            this.colNgayTao.DefaultCellStyle = dataGridViewCellStyle1;
+            this.colNgayTao.FillWeight = 120F;
+            this.colNgayTao.HeaderText = "Ngày tạo";
+            this.colNgayTao.Name = "colNgayTao";
+            this.colNgayTao.ReadOnly = true;
             // 
             // frmAdminUsers
             // 
@@ -292,6 +368,8 @@ namespace CoffeeShopWinForms
 
         }
 
+        #endregion
+
         private System.Windows.Forms.GroupBox grpThongTin;
         private System.Windows.Forms.Label lblId;
         private System.Windows.Forms.TextBox txtId;
@@ -314,5 +392,12 @@ namespace CoffeeShopWinForms
         private System.Windows.Forms.Button btnTimKiem;
         private System.Windows.Forms.Button btnDong;
         private System.Windows.Forms.DataGridView dgvNhanVien;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colId;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colHoTen;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colTenDangNhap;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colMatKhau;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colVaiTro;
+        private System.Windows.Forms.DataGridViewCheckBoxColumn colHoatDong;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colNgayTao;
     }
 }

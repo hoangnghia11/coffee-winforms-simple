@@ -10,6 +10,7 @@ namespace CoffeeShopWinForms
         public frmAdminCashFlow()
         {
             InitializeComponent();
+            dgvTienCa.AutoGenerateColumns = false;
         }
 
         private void frmAdminCashFlow_Load(object sender, EventArgs e)

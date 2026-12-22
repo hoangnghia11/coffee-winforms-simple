@@ -1,4 +1,4 @@
-namespace CoffeeShopWinForms
+﻿namespace CoffeeShopWinForms
 {
     partial class frmAdminReports
     {
@@ -13,8 +13,12 @@ namespace CoffeeShopWinForms
             base.Dispose(disposing);
         }
 
+        #region Windows Form Designer generated code
+
         private void InitializeComponent()
         {
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
             this.grpLoc = new System.Windows.Forms.GroupBox();
             this.btnLamMoi = new System.Windows.Forms.Button();
             this.btnThongKe = new System.Windows.Forms.Button();
@@ -30,6 +34,9 @@ namespace CoffeeShopWinForms
             this.lblTongDon = new System.Windows.Forms.Label();
             this.grpChiTietMon = new System.Windows.Forms.GroupBox();
             this.dgvThongKeMon = new System.Windows.Forms.DataGridView();
+            this.colTenMon = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colSoLuongBan = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colDoanhThuMon = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.btnDong = new System.Windows.Forms.Button();
             this.grpLoc.SuspendLayout();
             this.grpTongQuan.SuspendLayout();
@@ -183,6 +190,10 @@ namespace CoffeeShopWinForms
             this.dgvThongKeMon.AllowUserToDeleteRows = false;
             this.dgvThongKeMon.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvThongKeMon.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvThongKeMon.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colTenMon,
+            this.colSoLuongBan,
+            this.colDoanhThuMon});
             this.dgvThongKeMon.Location = new System.Drawing.Point(15, 22);
             this.dgvThongKeMon.MultiSelect = false;
             this.dgvThongKeMon.Name = "dgvThongKeMon";
@@ -190,6 +201,35 @@ namespace CoffeeShopWinForms
             this.dgvThongKeMon.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvThongKeMon.Size = new System.Drawing.Size(766, 250);
             this.dgvThongKeMon.TabIndex = 0;
+            // 
+            // colTenMon
+            // 
+            this.colTenMon.DataPropertyName = "Tên món";
+            this.colTenMon.FillWeight = 220F;
+            this.colTenMon.HeaderText = "Tên món";
+            this.colTenMon.Name = "colTenMon";
+            this.colTenMon.ReadOnly = true;
+            // 
+            // colSoLuongBan
+            // 
+            this.colSoLuongBan.DataPropertyName = "Số lượng bán";
+            dataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
+            this.colSoLuongBan.DefaultCellStyle = dataGridViewCellStyle1;
+            this.colSoLuongBan.FillWeight = 100F;
+            this.colSoLuongBan.HeaderText = "Số lượng bán";
+            this.colSoLuongBan.Name = "colSoLuongBan";
+            this.colSoLuongBan.ReadOnly = true;
+            // 
+            // colDoanhThuMon
+            // 
+            this.colDoanhThuMon.DataPropertyName = "Doanh thu món";
+            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
+            dataGridViewCellStyle2.Format = "#,##0";
+            this.colDoanhThuMon.DefaultCellStyle = dataGridViewCellStyle2;
+            this.colDoanhThuMon.FillWeight = 130F;
+            this.colDoanhThuMon.HeaderText = "Doanh thu món";
+            this.colDoanhThuMon.Name = "colDoanhThuMon";
+            this.colDoanhThuMon.ReadOnly = true;
             // 
             // btnDong
             // 
@@ -226,6 +266,8 @@ namespace CoffeeShopWinForms
 
         }
 
+        #endregion
+
         private System.Windows.Forms.GroupBox grpLoc;
         private System.Windows.Forms.Label lblTuNgay;
         private System.Windows.Forms.DateTimePicker dtpTuNgay;
@@ -241,6 +283,9 @@ namespace CoffeeShopWinForms
         private System.Windows.Forms.Label lblChuyenKhoan;
         private System.Windows.Forms.GroupBox grpChiTietMon;
         private System.Windows.Forms.DataGridView dgvThongKeMon;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colTenMon;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colSoLuongBan;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colDoanhThuMon;
         private System.Windows.Forms.Button btnDong;
     }
 }

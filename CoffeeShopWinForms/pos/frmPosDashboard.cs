@@ -10,6 +10,7 @@ namespace CoffeeShopWinForms
         public frmPosDashboard()
         {
             InitializeComponent();
+            dgvSapHetHang.AutoGenerateColumns = false;
         }
 
         private void frmPosDashboard_Load(object sender, EventArgs e)
@@ -42,7 +43,7 @@ namespace CoffeeShopWinForms
             }
             else
             {
-                lblCaHienTai.Text = "Ca hiện tại: Chưa có ca nào đang mở";
+                lblCaHienTai.Text = "Ca hiện tại: Chưa mở ca (mở khi vào bán hàng)";
             }
 
             try
@@ -120,8 +121,22 @@ namespace CoffeeShopWinForms
 
         private void btnBanHang_Click(object sender, EventArgs e)
         {
+            if (SessionManager.LayCaDangMo() <= 0)
+            {
+                frmMoCa fMoCa = new frmMoCa();
+                if (fMoCa.ShowDialog() != DialogResult.OK)
+                {
+                    return;
+                }
+            }
+
             frmPosMenu f = new frmPosMenu();
             f.ShowDialog();
+            if (PhienDangNhap.UserId == 0)
+            {
+                this.Close();
+                return;
+            }
             LoadThongKeHomNay();
             LoadCanhBaoKho();
         }
@@ -129,14 +144,6 @@ namespace CoffeeShopWinForms
         private void btnLichSuDon_Click(object sender, EventArgs e)
         {
             frmPosHistory f = new frmPosHistory();
-            f.ShowDialog();
-            LoadThongKeHomNay();
-            LoadCanhBaoKho();
-        }
-
-        private void btnCaLamViec_Click(object sender, EventArgs e)
-        {
-            frmShift f = new frmShift();
             f.ShowDialog();
             LoadThongKeHomNay();
             LoadCanhBaoKho();
@@ -150,7 +157,19 @@ namespace CoffeeShopWinForms
 
         private void btnDangXuat_Click(object sender, EventArgs e)
         {
-            PhienDangNhap.DangXuat();
+            if (SessionManager.LayCaDangMo() > 0)
+            {
+                frmChotCa fChotCa = new frmChotCa();
+                if (fChotCa.ShowDialog() != DialogResult.OK)
+                {
+                    return;
+                }
+            }
+            else
+            {
+                PhienDangNhap.DangXuat();
+            }
+
             this.Close();
         }
 

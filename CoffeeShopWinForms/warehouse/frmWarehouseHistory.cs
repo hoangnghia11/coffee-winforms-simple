@@ -10,6 +10,7 @@ namespace CoffeeShopWinForms
         public frmWarehouseHistory()
         {
             InitializeComponent();
+            dgvLichSuKho.AutoGenerateColumns = false;
         }
 
         private void frmWarehouseHistory_Load(object sender, EventArgs e)

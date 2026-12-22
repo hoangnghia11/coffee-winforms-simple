@@ -134,11 +134,17 @@
     <Compile Include="pos\frmPosMenu.Designer.cs">
       <DependentUpon>frmPosMenu.cs</DependentUpon>
     </Compile>
-    <Compile Include="pos\frmShift.cs">
+    <Compile Include="pos\frmMoCa.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="pos\frmShift.Designer.cs">
-      <DependentUpon>frmShift.cs</DependentUpon>
+    <Compile Include="pos\frmMoCa.Designer.cs">
+      <DependentUpon>frmMoCa.cs</DependentUpon>
+    </Compile>
+    <Compile Include="pos\frmChotCa.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="pos\frmChotCa.Designer.cs">
+      <DependentUpon>frmChotCa.cs</DependentUpon>
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -196,8 +202,11 @@
     <EmbeddedResource Include="pos\frmPosMenu.resx">
       <DependentUpon>frmPosMenu.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="pos\frmShift.resx">
-      <DependentUpon>frmShift.cs</DependentUpon>
+    <EmbeddedResource Include="pos\frmMoCa.resx">
+      <DependentUpon>frmMoCa.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="pos\frmChotCa.resx">
+      <DependentUpon>frmChotCa.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>

@@ -10,6 +10,7 @@ namespace CoffeeShopWinForms
         public frmAdminVouchers()
         {
             InitializeComponent();
+            dgvVoucher.AutoGenerateColumns = false;
         }
 
         private void frmAdminVouchers_Load(object sender, EventArgs e)
@@ -60,18 +61,18 @@ namespace CoffeeShopWinForms
             }
 
             DataGridViewRow row = dgvVoucher.Rows[e.RowIndex];
-            if (row.Cells["ID"].Value != null)
+            if (row.Cells["colId"].Value != null)
             {
-                txtId.Text = row.Cells["ID"].Value.ToString();
+                txtId.Text = row.Cells["colId"].Value.ToString();
             }
             else
             {
                 txtId.Clear();
             }
 
-            if (row.Cells["Mã giảm giá"].Value != null)
+            if (row.Cells["colMaGiamGia"].Value != null)
             {
-                txtMaCode.Text = row.Cells["Mã giảm giá"].Value.ToString();
+                txtMaCode.Text = row.Cells["colMaGiamGia"].Value.ToString();
             }
             else
             {
@@ -79,9 +80,9 @@ namespace CoffeeShopWinForms
             }
 
             decimal phanTram = 10;
-            if (row.Cells["Giảm (%)"].Value != null && row.Cells["Giảm (%)"].Value != DBNull.Value)
+            if (row.Cells["colGiam"].Value != null && row.Cells["colGiam"].Value != DBNull.Value)
             {
-                decimal.TryParse(row.Cells["Giảm (%)"].Value.ToString(), out phanTram);
+                decimal.TryParse(row.Cells["colGiam"].Value.ToString(), out phanTram);
             }
             if (phanTram < numPhanTram.Minimum)
             {
@@ -93,9 +94,9 @@ namespace CoffeeShopWinForms
             }
             numPhanTram.Value = phanTram;
 
-            if (row.Cells["Mô tả"].Value != null && row.Cells["Mô tả"].Value != DBNull.Value)
+            if (row.Cells["colMoTa"].Value != null && row.Cells["colMoTa"].Value != DBNull.Value)
             {
-                txtMoTa.Text = row.Cells["Mô tả"].Value.ToString();
+                txtMoTa.Text = row.Cells["colMoTa"].Value.ToString();
             }
             else
             {

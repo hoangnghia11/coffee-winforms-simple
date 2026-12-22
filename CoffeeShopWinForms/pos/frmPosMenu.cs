@@ -8,6 +8,9 @@ namespace CoffeeShopWinForms
     public partial class frmPosMenu : Form
     {
         private DataTable dtGioHang;
+        private DataTable dtThucDon;
+        private DataTable dtNguyenLieu;
+        private DataTable dtCongThuc;
         private string maGiamGiaDangDung = "";
         private decimal phanTramGiam = 0;
         private decimal tamTinh = 0;
@@ -17,12 +20,23 @@ namespace CoffeeShopWinForms
         public frmPosMenu()
         {
             InitializeComponent();
+            dgvThucDon.AutoGenerateColumns = false;
+            dgvGioHang.AutoGenerateColumns = false;
         }
 
         private void frmPosMenu_Load(object sender, EventArgs e)
         {
-            SessionManager.LayCaDangMo();
-            lblThuNgan.Text = "Thu ngân: " + PhienDangNhap.FullName;
+            if (SessionManager.LayCaDangMo() <= 0)
+            {
+                frmMoCa fMoCa = new frmMoCa();
+                if (fMoCa.ShowDialog() != DialogResult.OK)
+                {
+                    this.Close();
+                    return;
+                }
+            }
+
+            lblThuNgan.Text = "Thu ngân: " + PhienDangNhap.FullName + " | Ca #" + PhienDangNhap.SessionId;
             cboThanhToan.SelectedIndex = 0;
             KhoiTaoGioHang();
             LoadDanhMuc();
@@ -41,33 +55,6 @@ namespace CoffeeShopWinForms
             dtGioHang.Columns.Add("GhiChu", typeof(string));
 
             dgvGioHang.DataSource = dtGioHang;
-
-            if (dgvGioHang.Columns["MaMon"] != null)
-            {
-                dgvGioHang.Columns["MaMon"].HeaderText = "Mã";
-            }
-            if (dgvGioHang.Columns["TenMon"] != null)
-            {
-                dgvGioHang.Columns["TenMon"].HeaderText = "Tên món";
-            }
-            if (dgvGioHang.Columns["DonGia"] != null)
-            {
-                dgvGioHang.Columns["DonGia"].HeaderText = "Đơn giá";
-                dgvGioHang.Columns["DonGia"].DefaultCellStyle.Format = "#,##0";
-            }
-            if (dgvGioHang.Columns["SoLuong"] != null)
-            {
-                dgvGioHang.Columns["SoLuong"].HeaderText = "SL";
-            }
-            if (dgvGioHang.Columns["ThanhTien"] != null)
-            {
-                dgvGioHang.Columns["ThanhTien"].HeaderText = "Thành tiền";
-                dgvGioHang.Columns["ThanhTien"].DefaultCellStyle.Format = "#,##0";
-            }
-            if (dgvGioHang.Columns["GhiChu"] != null)
-            {
-                dgvGioHang.Columns["GhiChu"].HeaderText = "Ghi chú";
-            }
         }
 
         private void LoadDanhMuc()
@@ -104,10 +91,140 @@ namespace CoffeeShopWinForms
             }
         }
 
+        private void LoadTonKhoVaCongThuc()
+        {
+            using (SqlConnection conn = new SqlConnection(DbConnection.ConnStr))
+            {
+                string sqlNguyenLieu = "SELECT id, quantity FROM ingredients";
+                using (SqlDataAdapter daNL = new SqlDataAdapter(sqlNguyenLieu, conn))
+                {
+                    dtNguyenLieu = new DataTable();
+                    daNL.Fill(dtNguyenLieu);
+                }
+
+                string sqlCongThuc = "SELECT product_id, ingredient_id, quantity_required FROM recipes";
+                using (SqlDataAdapter daCT = new SqlDataAdapter(sqlCongThuc, conn))
+                {
+                    dtCongThuc = new DataTable();
+                    daCT.Fill(dtCongThuc);
+                }
+            }
+        }
+
+        private decimal LayTonKhoConLai(int maNguyenLieu)
+        {
+            decimal tonKho = 0;
+            if (dtNguyenLieu != null)
+            {
+                foreach (DataRow rowNL in dtNguyenLieu.Rows)
+                {
+                    if (Convert.ToInt32(rowNL["id"]) == maNguyenLieu)
+                    {
+                        tonKho = Convert.ToDecimal(rowNL["quantity"]);
+                        break;
+                    }
+                }
+            }
+
+            // Trừ lượng nguyên liệu đang bị "giam" trong giỏ hàng (giống pos_main.js)
+            if (dtCongThuc != null && dtGioHang != null)
+            {
+                foreach (DataRow rowGio in dtGioHang.Rows)
+                {
+                    int maMonGio = Convert.ToInt32(rowGio["MaMon"]);
+                    int soLuongGio = Convert.ToInt32(rowGio["SoLuong"]);
+
+                    foreach (DataRow rowCT in dtCongThuc.Rows)
+                    {
+                        if (Convert.ToInt32(rowCT["product_id"]) == maMonGio &&
+                            Convert.ToInt32(rowCT["ingredient_id"]) == maNguyenLieu)
+                        {
+                            decimal dinhLuong = Convert.ToDecimal(rowCT["quantity_required"]);
+                            tonKho = tonKho - (dinhLuong * soLuongGio);
+                        }
+                    }
+                }
+            }
+
+            return tonKho;
+        }
+
+        private int TinhSoLuongKhaDung(int maMon)
+        {
+            if (dtCongThuc == null || dtNguyenLieu == null)
+            {
+                return -1;
+            }
+
+            bool coCongThuc = false;
+            int toiDa = int.MaxValue;
+
+            foreach (DataRow rowCT in dtCongThuc.Rows)
+            {
+                if (Convert.ToInt32(rowCT["product_id"]) == maMon)
+                {
+                    decimal dinhLuong = Convert.ToDecimal(rowCT["quantity_required"]);
+                    if (dinhLuong <= 0)
+                    {
+                        continue;
+                    }
+
+                    coCongThuc = true;
+                    int maNguyenLieu = Convert.ToInt32(rowCT["ingredient_id"]);
+                    decimal tonConLai = LayTonKhoConLai(maNguyenLieu);
+                    int lamDuoc = (int)Math.Floor(tonConLai / dinhLuong);
+                    if (lamDuoc < toiDa)
+                    {
+                        toiDa = lamDuoc;
+                    }
+                }
+            }
+
+            if (!coCongThuc)
+            {
+                return -1;
+            }
+
+            if (toiDa < 0)
+            {
+                return 0;
+            }
+
+            return toiDa;
+        }
+
+        private void CapNhatSoLuongKhaDung()
+        {
+            if (dtThucDon == null)
+            {
+                return;
+            }
+
+            foreach (DataRow row in dtThucDon.Rows)
+            {
+                int maMon = Convert.ToInt32(row["Mã"]);
+                int slKhaDung = TinhSoLuongKhaDung(maMon);
+
+                if (slKhaDung < 0)
+                {
+                    row["SL Khả dụng"] = "∞";
+                }
+                else if (slKhaDung == 0)
+                {
+                    row["SL Khả dụng"] = "Hết NL";
+                }
+                else
+                {
+                    row["SL Khả dụng"] = slKhaDung.ToString();
+                }
+            }
+        }
+
         private void LoadThucDon()
         {
             try
             {
+                // Lấy danh mục và từ khóa để lọc danh sách món.
                 int maDanhMuc = 0;
                 if (cboDanhMuc.SelectedValue != null && !(cboDanhMuc.SelectedValue is DataRowView))
                 {
@@ -115,7 +232,9 @@ namespace CoffeeShopWinForms
                 }
 
                 string tuKhoa = txtTimMon.Text.Trim();
+                // Mặc định chỉ tải món đang hoạt động; điều kiện lọc sẽ được thêm bên dưới nếu người dùng chọn danh mục hoặc nhập từ khóa.
                 string sql = @"SELECT P.id AS [Mã],
+                                      CAST(N'' AS NVARCHAR(20)) AS [SL Khả dụng],
                                       P.name AS [Tên món],
                                       C.name AS [Danh mục],
                                       P.price AS [Giá bán]
@@ -123,15 +242,19 @@ namespace CoffeeShopWinForms
                                INNER JOIN categories C ON P.category_id = C.id
                                WHERE P.is_active = 1 AND P.status = 1";
 
+                // Chỉ thêm điều kiện danh mục khi người dùng chọn một danh mục cụ thể.
                 if (maDanhMuc > 0)
                 {
                     sql = sql + " AND P.category_id = @CategoryId";
                 }
+                // Chỉ thêm điều kiện tên món khi người dùng có nhập từ khóa tìm kiếm.
                 if (tuKhoa != "")
                 {
                     sql = sql + " AND P.name LIKE @TenMon";
                 }
                 sql = sql + " ORDER BY P.id";
+
+                LoadTonKhoVaCongThuc();
 
                 using (SqlConnection conn = new SqlConnection(DbConnection.ConnStr))
                 {
@@ -148,14 +271,10 @@ namespace CoffeeShopWinForms
 
                         using (SqlDataAdapter da = new SqlDataAdapter(cmd))
                         {
-                            DataTable dt = new DataTable();
-                            da.Fill(dt);
-                            dgvThucDon.DataSource = dt;
-
-                            if (dgvThucDon.Columns["Giá bán"] != null)
-                            {
-                                dgvThucDon.Columns["Giá bán"].DefaultCellStyle.Format = "#,##0";
-                            }
+                            dtThucDon = new DataTable();
+                            da.Fill(dtThucDon);
+                            CapNhatSoLuongKhaDung();
+                            dgvThucDon.DataSource = dtThucDon;
                         }
                     }
                 }
@@ -201,11 +320,23 @@ namespace CoffeeShopWinForms
             }
 
             DataGridViewRow selectedRow = dgvThucDon.CurrentRow;
-            int maMon = Convert.ToInt32(selectedRow.Cells["Mã"].Value);
-            string tenMon = selectedRow.Cells["Tên món"].Value.ToString();
-            decimal donGia = Convert.ToDecimal(selectedRow.Cells["Giá bán"].Value);
+            int maMon = Convert.ToInt32(selectedRow.Cells["colTdMa"].Value);
+            string tenMon = selectedRow.Cells["colTdTenMon"].Value.ToString();
+            decimal donGia = Convert.ToDecimal(selectedRow.Cells["colTdGiaBan"].Value);
             int soLuong = Convert.ToInt32(numSoLuong.Value);
             string ghiChu = txtGhiChu.Text.Trim();
+
+            int slKhaDung = TinhSoLuongKhaDung(maMon);
+            if (slKhaDung == 0)
+            {
+                MessageBox.Show("Món '" + tenMon + "' đã hết nguyên liệu!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            if (slKhaDung > 0 && soLuong > slKhaDung)
+            {
+                MessageBox.Show("Không đủ nguyên liệu! Món '" + tenMon + "' chỉ còn làm được tối đa " + slKhaDung + " ly.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
             bool daTonTai = false;
             foreach (DataRow row in dtGioHang.Rows)
@@ -229,6 +360,7 @@ namespace CoffeeShopWinForms
 
             numSoLuong.Value = 1;
             txtGhiChu.Clear();
+            CapNhatSoLuongKhaDung();
             TinhTongTien();
         }
 
@@ -244,6 +376,7 @@ namespace CoffeeShopWinForms
             if (rowView != null)
             {
                 dtGioHang.Rows.Remove(rowView.Row);
+                CapNhatSoLuongKhaDung();
                 TinhTongTien();
             }
         }
@@ -258,6 +391,7 @@ namespace CoffeeShopWinForms
             if (MessageBox.Show("Bạn có chắc muốn xóa toàn bộ giỏ hàng?", "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
                 dtGioHang.Rows.Clear();
+                CapNhatSoLuongKhaDung();
                 TinhTongTien();
             }
         }
@@ -376,6 +510,13 @@ namespace CoffeeShopWinForms
 
         private void btnThanhToan_Click(object sender, EventArgs e)
         {
+            int sessionId = SessionManager.LayCaDangMo();
+            if (sessionId <= 0)
+            {
+                MessageBox.Show("Bạn chưa mở ca làm việc! Vui lòng mở ca trước khi thanh toán.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             if (dtGioHang == null || dtGioHang.Rows.Count == 0)
             {
                 MessageBox.Show("Giỏ hàng đang trống! Vui lòng thêm món trước khi thanh toán.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -493,6 +634,7 @@ namespace CoffeeShopWinForms
                 phanTramGiam = 0;
                 txtMaGiamGia.Clear();
                 txtKhachDua.Clear();
+                LoadThucDon();
                 TinhTongTien();
             }
             catch (Exception ex)
@@ -516,9 +658,45 @@ namespace CoffeeShopWinForms
             }
         }
 
+        private void btnThoatCa_Click(object sender, EventArgs e)
+        {
+            if (dtGioHang != null && dtGioHang.Rows.Count > 0)
+            {
+                DialogResult warn = MessageBox.Show(
+                    "Giỏ hàng hiện đang có món chưa thanh toán. Bạn vẫn muốn chốt ca và đăng xuất?",
+                    "Cảnh báo",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning);
+                if (warn != DialogResult.Yes)
+                {
+                    return;
+                }
+            }
+
+            if (SessionManager.LayCaDangMo() > 0)
+            {
+                frmChotCa fChotCa = new frmChotCa();
+                if (fChotCa.ShowDialog() != DialogResult.OK)
+                {
+                    return;
+                }
+            }
+            else
+            {
+                PhienDangNhap.DangXuat();
+            }
+
+            this.Close();
+        }
+
         private void btnDong_Click(object sender, EventArgs e)
         {
             this.Close();
+        }
+
+        private void dgvThucDon_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+
         }
     }
 }

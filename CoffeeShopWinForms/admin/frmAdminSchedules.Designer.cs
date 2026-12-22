@@ -1,4 +1,4 @@
-namespace CoffeeShopWinForms
+﻿namespace CoffeeShopWinForms
 {
     partial class frmAdminSchedules
     {
@@ -13,8 +13,11 @@ namespace CoffeeShopWinForms
             base.Dispose(disposing);
         }
 
+        #region Windows Form Designer generated code
+
         private void InitializeComponent()
         {
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
             this.grpThongTin = new System.Windows.Forms.GroupBox();
             this.btnLamMoi = new System.Windows.Forms.Button();
             this.btnXoa = new System.Windows.Forms.Button();
@@ -33,6 +36,11 @@ namespace CoffeeShopWinForms
             this.dtpLocNgay = new System.Windows.Forms.DateTimePicker();
             this.lblLocNgay = new System.Windows.Forms.Label();
             this.dgvPhanCa = new System.Windows.Forms.DataGridView();
+            this.colId = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colNhanVien = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colNgayLam = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colCaLam = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colUserId = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.btnDong = new System.Windows.Forms.Button();
             this.grpThongTin.SuspendLayout();
             this.grpLoc.SuspendLayout();
@@ -221,6 +229,12 @@ namespace CoffeeShopWinForms
             this.dgvPhanCa.AllowUserToDeleteRows = false;
             this.dgvPhanCa.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvPhanCa.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvPhanCa.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colId,
+            this.colNhanVien,
+            this.colNgayLam,
+            this.colCaLam,
+            this.colUserId});
             this.dgvPhanCa.Location = new System.Drawing.Point(12, 214);
             this.dgvPhanCa.MultiSelect = false;
             this.dgvPhanCa.Name = "dgvPhanCa";
@@ -229,6 +243,48 @@ namespace CoffeeShopWinForms
             this.dgvPhanCa.Size = new System.Drawing.Size(756, 232);
             this.dgvPhanCa.TabIndex = 2;
             this.dgvPhanCa.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvPhanCa_CellClick);
+            // 
+            // colId
+            // 
+            this.colId.DataPropertyName = "ID";
+            this.colId.FillWeight = 50F;
+            this.colId.HeaderText = "ID";
+            this.colId.Name = "colId";
+            this.colId.ReadOnly = true;
+            // 
+            // colNhanVien
+            // 
+            this.colNhanVien.DataPropertyName = "Nhân viên";
+            this.colNhanVien.FillWeight = 180F;
+            this.colNhanVien.HeaderText = "Nhân viên";
+            this.colNhanVien.Name = "colNhanVien";
+            this.colNhanVien.ReadOnly = true;
+            // 
+            // colNgayLam
+            // 
+            this.colNgayLam.DataPropertyName = "Ngày làm";
+            dataGridViewCellStyle1.Format = "dd/MM/yyyy";
+            this.colNgayLam.DefaultCellStyle = dataGridViewCellStyle1;
+            this.colNgayLam.FillWeight = 120F;
+            this.colNgayLam.HeaderText = "Ngày làm";
+            this.colNgayLam.Name = "colNgayLam";
+            this.colNgayLam.ReadOnly = true;
+            // 
+            // colCaLam
+            // 
+            this.colCaLam.DataPropertyName = "Ca làm";
+            this.colCaLam.FillWeight = 120F;
+            this.colCaLam.HeaderText = "Ca làm";
+            this.colCaLam.Name = "colCaLam";
+            this.colCaLam.ReadOnly = true;
+            // 
+            // colUserId
+            // 
+            this.colUserId.DataPropertyName = "user_id";
+            this.colUserId.HeaderText = "UserId";
+            this.colUserId.Name = "colUserId";
+            this.colUserId.ReadOnly = true;
+            this.colUserId.Visible = false;
             // 
             // btnDong
             // 
@@ -264,6 +320,8 @@ namespace CoffeeShopWinForms
 
         }
 
+        #endregion
+
         private System.Windows.Forms.GroupBox grpThongTin;
         private System.Windows.Forms.Label lblId;
         private System.Windows.Forms.TextBox txtId;
@@ -282,6 +340,11 @@ namespace CoffeeShopWinForms
         private System.Windows.Forms.Button btnLoc;
         private System.Windows.Forms.Button btnXemTatCa;
         private System.Windows.Forms.DataGridView dgvPhanCa;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colId;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colNhanVien;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colNgayLam;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colCaLam;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colUserId;
         private System.Windows.Forms.Button btnDong;
     }
 }

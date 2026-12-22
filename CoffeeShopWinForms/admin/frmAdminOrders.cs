@@ -10,6 +10,7 @@ namespace CoffeeShopWinForms
         public frmAdminOrders()
         {
             InitializeComponent();
+            dgvDonHang.AutoGenerateColumns = false;
         }
 
         private void frmAdminOrders_Load(object sender, EventArgs e)
@@ -122,9 +123,9 @@ namespace CoffeeShopWinForms
             }
 
             int orderId = 0;
-            if (dgvDonHang.CurrentRow.Cells["Mã ĐH"].Value != null)
+            if (dgvDonHang.CurrentRow.Cells["colMaDH"].Value != null)
             {
-                int.TryParse(dgvDonHang.CurrentRow.Cells["Mã ĐH"].Value.ToString(), out orderId);
+                int.TryParse(dgvDonHang.CurrentRow.Cells["colMaDH"].Value.ToString(), out orderId);
             }
             if (orderId <= 0)
             {
@@ -144,9 +145,9 @@ namespace CoffeeShopWinForms
             }
 
             int orderId = 0;
-            if (dgvDonHang.CurrentRow.Cells["Mã ĐH"].Value != null)
+            if (dgvDonHang.CurrentRow.Cells["colMaDH"].Value != null)
             {
-                int.TryParse(dgvDonHang.CurrentRow.Cells["Mã ĐH"].Value.ToString(), out orderId);
+                int.TryParse(dgvDonHang.CurrentRow.Cells["colMaDH"].Value.ToString(), out orderId);
             }
             if (orderId <= 0)
             {
@@ -154,9 +155,9 @@ namespace CoffeeShopWinForms
             }
 
             string trangThai = "";
-            if (dgvDonHang.CurrentRow.Cells["Trạng thái"].Value != null)
+            if (dgvDonHang.CurrentRow.Cells["colTrangThai"].Value != null)
             {
-                trangThai = dgvDonHang.CurrentRow.Cells["Trạng thái"].Value.ToString();
+                trangThai = dgvDonHang.CurrentRow.Cells["colTrangThai"].Value.ToString();
             }
             if (trangThai != "paid")
             {
