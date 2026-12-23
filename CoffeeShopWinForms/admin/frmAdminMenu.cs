@@ -14,6 +14,8 @@ namespace CoffeeShopWinForms
         public frmAdminMenu()
         {
             InitializeComponent();
+            dgvMonAn.AutoGenerateColumns = false;
+            dgvCongThuc.AutoGenerateColumns = false;
         }
 
         private void frmAdminMenu_Load(object sender, EventArgs e)
@@ -27,8 +29,8 @@ namespace CoffeeShopWinForms
         {
             try
             {
-                SqlConnection conn = new SqlConnection(DbConnection.ConnStr);
-                
+                using (SqlConnection conn = new SqlConnection(DbConnection.ConnStr))
+                {
                     string sql = "SELECT id, name FROM categories ORDER BY id";
                     using (SqlDataAdapter da = new SqlDataAdapter(sql, conn))
                     {
@@ -38,13 +40,14 @@ namespace CoffeeShopWinForms
                         cboDanhMuc.DisplayMember = "name";
                         cboDanhMuc.ValueMember = "id";
                     }
-                
+                }
             }
             catch (Exception ex)
             {
                 MessageBox.Show("Lỗi tải danh mục: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
         private string chuanhoa(string s)
         {
             s = s.Trim();
@@ -52,22 +55,23 @@ namespace CoffeeShopWinForms
             s = s.ToLower();
             return CultureInfo.CurrentCulture.TextInfo.ToTitleCase(s);
         }
+
         private void LoadNguyenLieu()
         {
             try
             {
-                
-
-
-                SqlConnection conn = new SqlConnection(DbConnection.ConnStr);
-                string sql = "SELECT id, name + N' (' + unit + N')' AS display_name FROM ingredients ORDER BY id";
-                SqlDataAdapter da = new SqlDataAdapter(sql, conn);
-                DataTable dt = new DataTable();
-                da.Fill(dt);
-                cboNguyenLieu.DataSource = dt;
-                cboNguyenLieu.DisplayMember = "display_name";
-                cboNguyenLieu.ValueMember = "id";
-
+                using (SqlConnection conn = new SqlConnection(DbConnection.ConnStr))
+                {
+                    string sql = "SELECT id, name + N' (' + unit + N')' AS display_name FROM ingredients ORDER BY id";
+                    using (SqlDataAdapter da = new SqlDataAdapter(sql, conn))
+                    {
+                        DataTable dt = new DataTable();
+                        da.Fill(dt);
+                        cboNguyenLieu.DataSource = dt;
+                        cboNguyenLieu.DisplayMember = "display_name";
+                        cboNguyenLieu.ValueMember = "id";
+                    }
+                }
             }
             catch (Exception ex)
             {
@@ -95,8 +99,8 @@ namespace CoffeeShopWinForms
                 }
                 sql = sql + " ORDER BY P.id";
 
-                SqlConnection conn = new SqlConnection(DbConnection.ConnStr);
-                
+                using (SqlConnection conn = new SqlConnection(DbConnection.ConnStr))
+                {
                     using (SqlCommand cmd = new SqlCommand(sql, conn))
                     {
                         if (tuKhoa != "")
@@ -109,14 +113,9 @@ namespace CoffeeShopWinForms
                             DataTable dt = new DataTable();
                             da.Fill(dt);
                             dgvMonAn.DataSource = dt;
-
-                            if (dgvMonAn.Columns["category_id"] != null)
-                            {
-                                dgvMonAn.Columns["category_id"].Visible = false;
-                            }
                         }
                     }
-                
+                }
             }
             catch (Exception ex)
             {
@@ -134,8 +133,8 @@ namespace CoffeeShopWinForms
 
             try
             {
-                SqlConnection conn = new SqlConnection(DbConnection.ConnStr);
-                
+                using (SqlConnection conn = new SqlConnection(DbConnection.ConnStr))
+                {
                     string sql = @"SELECT R.id AS [Mã],
                                           I.name AS [Nguyên liệu],
                                           R.quantity_required AS [Định lượng],
@@ -154,7 +153,7 @@ namespace CoffeeShopWinForms
                             dgvCongThuc.DataSource = dt;
                         }
                     }
-                
+                }
             }
             catch (Exception ex)
             {
@@ -187,42 +186,42 @@ namespace CoffeeShopWinForms
 
             DataGridViewRow row = dgvMonAn.Rows[e.RowIndex];
             int maMon = 0;
-            if (row.Cells["Mã"].Value != null)
+            if (row.Cells["colMonMa"].Value != null)
             {
-                int.TryParse(row.Cells["Mã"].Value.ToString(), out maMon);
+                int.TryParse(row.Cells["colMonMa"].Value.ToString(), out maMon);
             }
 
             maMonDangChon = maMon;
             txtMaMon.Text = maMon.ToString();
 
             string tenMon = "";
-            if (row.Cells["Tên món"].Value != null)
+            if (row.Cells["colMonTen"].Value != null)
             {
-                tenMon = row.Cells["Tên món"].Value.ToString();
+                tenMon = row.Cells["colMonTen"].Value.ToString();
             }
             txtTenMon.Text = tenMon;
 
-            if (row.Cells["Giá bán"].Value != null)
+            if (row.Cells["colMonGiaBan"].Value != null)
             {
-                txtGiaBan.Text = row.Cells["Giá bán"].Value.ToString();
+                txtGiaBan.Text = row.Cells["colMonGiaBan"].Value.ToString();
             }
             else
             {
                 txtGiaBan.Clear();
             }
 
-            if (row.Cells["category_id"].Value != null)
+            if (row.Cells["colMonCategoryId"].Value != null)
             {
                 int categoryId = 0;
-                if (int.TryParse(row.Cells["category_id"].Value.ToString(), out categoryId))
+                if (int.TryParse(row.Cells["colMonCategoryId"].Value.ToString(), out categoryId))
                 {
                     cboDanhMuc.SelectedValue = categoryId;
                 }
             }
 
-            if (row.Cells["Đang bán"].Value != null && row.Cells["Đang bán"].Value != DBNull.Value)
+            if (row.Cells["colMonDangBan"].Value != null && row.Cells["colMonDangBan"].Value != DBNull.Value)
             {
-                chkDangBan.Checked = Convert.ToBoolean(row.Cells["Đang bán"].Value);
+                chkDangBan.Checked = Convert.ToBoolean(row.Cells["colMonDangBan"].Value);
             }
             else
             {
@@ -235,7 +234,6 @@ namespace CoffeeShopWinForms
 
         private void btnThem_Click(object sender, EventArgs e)
         {
-
             string tenMon = chuanhoa(txtTenMon.Text);
             if (tenMon == "")
             {
@@ -526,9 +524,9 @@ namespace CoffeeShopWinForms
             }
 
             int recipeId = 0;
-            if (dgvCongThuc.CurrentRow.Cells["Mã"].Value != null)
+            if (dgvCongThuc.CurrentRow.Cells["colCtMa"].Value != null)
             {
-                int.TryParse(dgvCongThuc.CurrentRow.Cells["Mã"].Value.ToString(), out recipeId);
+                int.TryParse(dgvCongThuc.CurrentRow.Cells["colCtMa"].Value.ToString(), out recipeId);
             }
             if (recipeId <= 0)
             {

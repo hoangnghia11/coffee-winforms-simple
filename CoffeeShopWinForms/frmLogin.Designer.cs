@@ -1,4 +1,4 @@
-namespace CoffeeShopWinForms
+﻿namespace CoffeeShopWinForms
 {
     partial class frmLogin
     {
@@ -13,10 +13,11 @@ namespace CoffeeShopWinForms
             base.Dispose(disposing);
         }
 
+        #region Windows Form Designer generated code
+
         private void InitializeComponent()
         {
             this.grpDangNhap = new System.Windows.Forms.GroupBox();
-            this.lblGoiY = new System.Windows.Forms.Label();
             this.btnThoat = new System.Windows.Forms.Button();
             this.btnDangNhap = new System.Windows.Forms.Button();
             this.txtMatKhau = new System.Windows.Forms.TextBox();
@@ -29,7 +30,6 @@ namespace CoffeeShopWinForms
             // 
             // grpDangNhap
             // 
-            this.grpDangNhap.Controls.Add(this.lblGoiY);
             this.grpDangNhap.Controls.Add(this.btnThoat);
             this.grpDangNhap.Controls.Add(this.btnDangNhap);
             this.grpDangNhap.Controls.Add(this.txtMatKhau);
@@ -39,62 +39,10 @@ namespace CoffeeShopWinForms
             this.grpDangNhap.Controls.Add(this.lblTieuDe);
             this.grpDangNhap.Location = new System.Drawing.Point(12, 12);
             this.grpDangNhap.Name = "grpDangNhap";
-            this.grpDangNhap.Size = new System.Drawing.Size(396, 236);
+            this.grpDangNhap.Size = new System.Drawing.Size(396, 198);
             this.grpDangNhap.TabIndex = 0;
             this.grpDangNhap.TabStop = false;
             this.grpDangNhap.Text = "Đăng nhập hệ thống";
-            // 
-            // lblTieuDe
-            // 
-            this.lblTieuDe.Location = new System.Drawing.Point(15, 28);
-            this.lblTieuDe.Name = "lblTieuDe";
-            this.lblTieuDe.Size = new System.Drawing.Size(366, 20);
-            this.lblTieuDe.TabIndex = 0;
-            this.lblTieuDe.Text = "NGUYỄN VĂN COFFEE";
-            this.lblTieuDe.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // lblTenDangNhap
-            // 
-            this.lblTenDangNhap.AutoSize = true;
-            this.lblTenDangNhap.Location = new System.Drawing.Point(24, 68);
-            this.lblTenDangNhap.Name = "lblTenDangNhap";
-            this.lblTenDangNhap.Size = new System.Drawing.Size(87, 13);
-            this.lblTenDangNhap.TabIndex = 1;
-            this.lblTenDangNhap.Text = "Tên đăng nhập:";
-            // 
-            // txtTenDangNhap
-            // 
-            this.txtTenDangNhap.Location = new System.Drawing.Point(135, 65);
-            this.txtTenDangNhap.Name = "txtTenDangNhap";
-            this.txtTenDangNhap.Size = new System.Drawing.Size(230, 20);
-            this.txtTenDangNhap.TabIndex = 2;
-            // 
-            // lblMatKhau
-            // 
-            this.lblMatKhau.AutoSize = true;
-            this.lblMatKhau.Location = new System.Drawing.Point(24, 108);
-            this.lblMatKhau.Name = "lblMatKhau";
-            this.lblMatKhau.Size = new System.Drawing.Size(55, 13);
-            this.lblMatKhau.TabIndex = 3;
-            this.lblMatKhau.Text = "Mật khẩu:";
-            // 
-            // txtMatKhau
-            // 
-            this.txtMatKhau.Location = new System.Drawing.Point(135, 105);
-            this.txtMatKhau.Name = "txtMatKhau";
-            this.txtMatKhau.Size = new System.Drawing.Size(230, 20);
-            this.txtMatKhau.TabIndex = 4;
-            this.txtMatKhau.UseSystemPasswordChar = true;
-            // 
-            // btnDangNhap
-            // 
-            this.btnDangNhap.Location = new System.Drawing.Point(135, 145);
-            this.btnDangNhap.Name = "btnDangNhap";
-            this.btnDangNhap.Size = new System.Drawing.Size(110, 32);
-            this.btnDangNhap.TabIndex = 5;
-            this.btnDangNhap.Text = "Đăng nhập";
-            this.btnDangNhap.UseVisualStyleBackColor = true;
-            this.btnDangNhap.Click += new System.EventHandler(this.btnDangNhap_Click);
             // 
             // btnThoat
             // 
@@ -106,21 +54,64 @@ namespace CoffeeShopWinForms
             this.btnThoat.UseVisualStyleBackColor = true;
             this.btnThoat.Click += new System.EventHandler(this.btnThoat_Click);
             // 
-            // lblGoiY
+            // btnDangNhap
             // 
-            this.lblGoiY.Location = new System.Drawing.Point(15, 198);
-            this.lblGoiY.Name = "lblGoiY";
-            this.lblGoiY.Size = new System.Drawing.Size(366, 20);
-            this.lblGoiY.TabIndex = 7;
-            this.lblGoiY.Text = "Tài khoản mẫu: admin / staff / thukho | MK: 123456";
-            this.lblGoiY.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.btnDangNhap.Location = new System.Drawing.Point(135, 145);
+            this.btnDangNhap.Name = "btnDangNhap";
+            this.btnDangNhap.Size = new System.Drawing.Size(110, 32);
+            this.btnDangNhap.TabIndex = 5;
+            this.btnDangNhap.Text = "Đăng nhập";
+            this.btnDangNhap.UseVisualStyleBackColor = true;
+            this.btnDangNhap.Click += new System.EventHandler(this.btnDangNhap_Click);
+            // 
+            // txtMatKhau
+            // 
+            this.txtMatKhau.Location = new System.Drawing.Point(135, 105);
+            this.txtMatKhau.Name = "txtMatKhau";
+            this.txtMatKhau.Size = new System.Drawing.Size(230, 20);
+            this.txtMatKhau.TabIndex = 4;
+            this.txtMatKhau.UseSystemPasswordChar = true;
+            // 
+            // lblMatKhau
+            // 
+            this.lblMatKhau.AutoSize = true;
+            this.lblMatKhau.Location = new System.Drawing.Point(24, 108);
+            this.lblMatKhau.Name = "lblMatKhau";
+            this.lblMatKhau.Size = new System.Drawing.Size(55, 13);
+            this.lblMatKhau.TabIndex = 3;
+            this.lblMatKhau.Text = "Mật khẩu:";
+            // 
+            // txtTenDangNhap
+            // 
+            this.txtTenDangNhap.Location = new System.Drawing.Point(135, 65);
+            this.txtTenDangNhap.Name = "txtTenDangNhap";
+            this.txtTenDangNhap.Size = new System.Drawing.Size(230, 20);
+            this.txtTenDangNhap.TabIndex = 2;
+            // 
+            // lblTenDangNhap
+            // 
+            this.lblTenDangNhap.AutoSize = true;
+            this.lblTenDangNhap.Location = new System.Drawing.Point(24, 68);
+            this.lblTenDangNhap.Name = "lblTenDangNhap";
+            this.lblTenDangNhap.Size = new System.Drawing.Size(84, 13);
+            this.lblTenDangNhap.TabIndex = 1;
+            this.lblTenDangNhap.Text = "Tên đăng nhập:";
+            // 
+            // lblTieuDe
+            // 
+            this.lblTieuDe.Location = new System.Drawing.Point(15, 28);
+            this.lblTieuDe.Name = "lblTieuDe";
+            this.lblTieuDe.Size = new System.Drawing.Size(366, 20);
+            this.lblTieuDe.TabIndex = 0;
+            this.lblTieuDe.Text = "NGUYỄN VĂN COFFEE";
+            this.lblTieuDe.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // frmLogin
             // 
             this.AcceptButton = this.btnDangNhap;
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(420, 260);
+            this.ClientSize = new System.Drawing.Size(420, 222);
             this.Controls.Add(this.grpDangNhap);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
@@ -130,7 +121,10 @@ namespace CoffeeShopWinForms
             this.grpDangNhap.ResumeLayout(false);
             this.grpDangNhap.PerformLayout();
             this.ResumeLayout(false);
+
         }
+
+        #endregion
 
         private System.Windows.Forms.GroupBox grpDangNhap;
         private System.Windows.Forms.Label lblTieuDe;
@@ -140,6 +134,5 @@ namespace CoffeeShopWinForms
         private System.Windows.Forms.TextBox txtMatKhau;
         private System.Windows.Forms.Button btnDangNhap;
         private System.Windows.Forms.Button btnThoat;
-        private System.Windows.Forms.Label lblGoiY;
     }
 }

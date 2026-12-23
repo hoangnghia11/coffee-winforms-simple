@@ -10,6 +10,7 @@ namespace CoffeeShopWinForms
         public frmPosHistory()
         {
             InitializeComponent();
+            dgvDonHang.AutoGenerateColumns = false;
         }
 
         private void frmPosHistory_Load(object sender, EventArgs e)
@@ -109,7 +110,7 @@ namespace CoffeeShopWinForms
                 return;
             }
 
-            int orderId = Convert.ToInt32(dgvDonHang.CurrentRow.Cells["Mã đơn"].Value);
+            int orderId = Convert.ToInt32(dgvDonHang.CurrentRow.Cells["colMaDon"].Value);
             frmOrderDetail f = new frmOrderDetail(orderId);
             f.ShowDialog();
         }

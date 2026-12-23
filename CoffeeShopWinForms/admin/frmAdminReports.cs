@@ -10,6 +10,7 @@ namespace CoffeeShopWinForms
         public frmAdminReports()
         {
             InitializeComponent();
+            dgvThongKeMon.AutoGenerateColumns = false;
         }
 
         private void frmAdminReports_Load(object sender, EventArgs e)

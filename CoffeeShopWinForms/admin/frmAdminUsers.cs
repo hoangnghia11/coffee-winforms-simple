@@ -12,7 +12,9 @@ namespace CoffeeShopWinForms
         public frmAdminUsers()
         {
             InitializeComponent();
+            dgvNhanVien.AutoGenerateColumns = false;
         }
+
         private string chuanhoa(string s)
         {
             s = s.Trim();
@@ -20,6 +22,7 @@ namespace CoffeeShopWinForms
             s = s.ToLower();
             return CultureInfo.CurrentCulture.TextInfo.ToTitleCase(s);
         }
+
         private void frmAdminUsers_Load(object sender, EventArgs e)
         {
             if (cboVaiTro.Items.Count > 1)
@@ -328,29 +331,29 @@ namespace CoffeeShopWinForms
             }
 
             DataGridViewRow row = dgvNhanVien.Rows[e.RowIndex];
-            if (row.Cells["ID"].Value != null && row.Cells["ID"].Value != DBNull.Value)
+            if (row.Cells["colId"].Value != null && row.Cells["colId"].Value != DBNull.Value)
             {
-                txtId.Text = row.Cells["ID"].Value.ToString();
+                txtId.Text = row.Cells["colId"].Value.ToString();
             }
-            if (row.Cells["Họ tên"].Value != null && row.Cells["Họ tên"].Value != DBNull.Value)
+            if (row.Cells["colHoTen"].Value != null && row.Cells["colHoTen"].Value != DBNull.Value)
             {
-                txtHoTen.Text = row.Cells["Họ tên"].Value.ToString();
+                txtHoTen.Text = row.Cells["colHoTen"].Value.ToString();
             }
-            if (row.Cells["Tên đăng nhập"].Value != null && row.Cells["Tên đăng nhập"].Value != DBNull.Value)
+            if (row.Cells["colTenDangNhap"].Value != null && row.Cells["colTenDangNhap"].Value != DBNull.Value)
             {
-                txtTenDangNhap.Text = row.Cells["Tên đăng nhập"].Value.ToString();
+                txtTenDangNhap.Text = row.Cells["colTenDangNhap"].Value.ToString();
             }
-            if (row.Cells["Mật khẩu"].Value != null && row.Cells["Mật khẩu"].Value != DBNull.Value)
+            if (row.Cells["colMatKhau"].Value != null && row.Cells["colMatKhau"].Value != DBNull.Value)
             {
-                txtMatKhau.Text = row.Cells["Mật khẩu"].Value.ToString();
+                txtMatKhau.Text = row.Cells["colMatKhau"].Value.ToString();
             }
-            if (row.Cells["Vai trò"].Value != null && row.Cells["Vai trò"].Value != DBNull.Value)
+            if (row.Cells["colVaiTro"].Value != null && row.Cells["colVaiTro"].Value != DBNull.Value)
             {
-                cboVaiTro.SelectedItem = row.Cells["Vai trò"].Value.ToString();
+                cboVaiTro.SelectedItem = row.Cells["colVaiTro"].Value.ToString();
             }
-            if (row.Cells["Hoạt động"].Value != null && row.Cells["Hoạt động"].Value != DBNull.Value)
+            if (row.Cells["colHoatDong"].Value != null && row.Cells["colHoatDong"].Value != DBNull.Value)
             {
-                chkHoatDong.Checked = Convert.ToBoolean(row.Cells["Hoạt động"].Value);
+                chkHoatDong.Checked = Convert.ToBoolean(row.Cells["colHoatDong"].Value);
             }
         }
 

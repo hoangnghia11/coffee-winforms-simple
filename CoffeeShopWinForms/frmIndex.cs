@@ -28,7 +28,7 @@ namespace CoffeeShopWinForms
             }
             else
             {
-                lblTrangThaiCa.Text = "Trạng thái ca: Chưa có ca làm việc nào đang mở.";
+                lblTrangThaiCa.Text = "Trạng thái ca: Chưa mở ca (mở tự động khi vào bán hàng).";
             }
         }
 
@@ -68,16 +68,21 @@ namespace CoffeeShopWinForms
             CapNhatTrangThaiCa();
         }
 
-        private void btnQuanLyCa_Click(object sender, EventArgs e)
-        {
-            frmShift f = new frmShift();
-            f.ShowDialog();
-            CapNhatTrangThaiCa();
-        }
-
         private void btnDangXuat_Click(object sender, EventArgs e)
         {
-            PhienDangNhap.DangXuat();
+            if (SessionManager.LayCaDangMo() > 0)
+            {
+                frmChotCa fChotCa = new frmChotCa();
+                if (fChotCa.ShowDialog() != DialogResult.OK)
+                {
+                    return;
+                }
+            }
+            else
+            {
+                PhienDangNhap.DangXuat();
+            }
+
             this.Close();
         }
 

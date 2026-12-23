@@ -12,6 +12,7 @@ namespace CoffeeShopWinForms
         public frmAdminSchedules()
         {
             InitializeComponent();
+            dgvPhanCa.AutoGenerateColumns = false;
         }
 
         private void frmAdminSchedules_Load(object sender, EventArgs e)
@@ -81,11 +82,6 @@ namespace CoffeeShopWinForms
                             DataTable dt = new DataTable();
                             da.Fill(dt);
                             dgvPhanCa.DataSource = dt;
-
-                            if (dgvPhanCa.Columns["user_id"] != null)
-                            {
-                                dgvPhanCa.Columns["user_id"].Visible = false;
-                            }
                         }
                     }
                 }
@@ -240,21 +236,21 @@ namespace CoffeeShopWinForms
             }
 
             DataGridViewRow row = dgvPhanCa.Rows[e.RowIndex];
-            if (row.Cells["ID"].Value != null && row.Cells["ID"].Value != DBNull.Value)
+            if (row.Cells["colId"].Value != null && row.Cells["colId"].Value != DBNull.Value)
             {
-                txtId.Text = row.Cells["ID"].Value.ToString();
+                txtId.Text = row.Cells["colId"].Value.ToString();
             }
-            if (row.Cells["user_id"].Value != null && row.Cells["user_id"].Value != DBNull.Value)
+            if (row.Cells["colUserId"].Value != null && row.Cells["colUserId"].Value != DBNull.Value)
             {
-                cboNhanVien.SelectedValue = Convert.ToInt32(row.Cells["user_id"].Value);
+                cboNhanVien.SelectedValue = Convert.ToInt32(row.Cells["colUserId"].Value);
             }
-            if (row.Cells["Ngày làm"].Value != null && row.Cells["Ngày làm"].Value != DBNull.Value)
+            if (row.Cells["colNgayLam"].Value != null && row.Cells["colNgayLam"].Value != DBNull.Value)
             {
-                dtpNgayLam.Value = Convert.ToDateTime(row.Cells["Ngày làm"].Value);
+                dtpNgayLam.Value = Convert.ToDateTime(row.Cells["colNgayLam"].Value);
             }
-            if (row.Cells["Ca làm"].Value != null && row.Cells["Ca làm"].Value != DBNull.Value)
+            if (row.Cells["colCaLam"].Value != null && row.Cells["colCaLam"].Value != DBNull.Value)
             {
-                cboCaLam.SelectedItem = row.Cells["Ca làm"].Value.ToString();
+                cboCaLam.SelectedItem = row.Cells["colCaLam"].Value.ToString();
             }
         }
 

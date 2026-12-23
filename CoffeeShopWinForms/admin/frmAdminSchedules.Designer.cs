@@ -1,4 +1,4 @@
-namespace CoffeeShopWinForms
+﻿namespace CoffeeShopWinForms
 {
     partial class frmAdminSchedules
     {
@@ -13,8 +13,11 @@ namespace CoffeeShopWinForms
             base.Dispose(disposing);
         }
 
+        #region Windows Form Designer generated code
+
         private void InitializeComponent()
         {
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
             this.grpThongTin = new System.Windows.Forms.GroupBox();
             this.btnLamMoi = new System.Windows.Forms.Button();
             this.btnXoa = new System.Windows.Forms.Button();
@@ -33,6 +36,11 @@ namespace CoffeeShopWinForms
             this.dtpLocNgay = new System.Windows.Forms.DateTimePicker();
             this.lblLocNgay = new System.Windows.Forms.Label();
             this.dgvPhanCa = new System.Windows.Forms.DataGridView();
+            this.colId = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colNhanVien = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colNgayLam = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colCaLam = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colUserId = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.btnDong = new System.Windows.Forms.Button();
             this.grpThongTin.SuspendLayout();
             this.grpLoc.SuspendLayout();
@@ -59,35 +67,68 @@ namespace CoffeeShopWinForms
             this.grpThongTin.TabStop = false;
             this.grpThongTin.Text = "Thông tin phân ca";
             // 
-            // btnLamMoi
+            // lblId
             // 
-            this.btnLamMoi.Location = new System.Drawing.Point(315, 90);
-            this.btnLamMoi.Name = "btnLamMoi";
-            this.btnLamMoi.Size = new System.Drawing.Size(100, 26);
-            this.btnLamMoi.TabIndex = 10;
-            this.btnLamMoi.Text = "Làm mới";
-            this.btnLamMoi.UseVisualStyleBackColor = true;
-            this.btnLamMoi.Click += new System.EventHandler(this.btnLamMoi_Click);
+            this.lblId.AutoSize = true;
+            this.lblId.Location = new System.Drawing.Point(15, 28);
+            this.lblId.Name = "lblId";
+            this.lblId.Size = new System.Drawing.Size(24, 13);
+            this.lblId.TabIndex = 0;
+            this.lblId.Text = "ID:";
             // 
-            // btnXoa
+            // txtId
             // 
-            this.btnXoa.Location = new System.Drawing.Point(205, 90);
-            this.btnXoa.Name = "btnXoa";
-            this.btnXoa.Size = new System.Drawing.Size(100, 26);
-            this.btnXoa.TabIndex = 9;
-            this.btnXoa.Text = "Xóa lịch";
-            this.btnXoa.UseVisualStyleBackColor = true;
-            this.btnXoa.Click += new System.EventHandler(this.btnXoa_Click);
+            this.txtId.Enabled = false;
+            this.txtId.Location = new System.Drawing.Point(95, 25);
+            this.txtId.Name = "txtId";
+            this.txtId.ReadOnly = true;
+            this.txtId.Size = new System.Drawing.Size(100, 20);
+            this.txtId.TabIndex = 1;
             // 
-            // btnThem
+            // lblNhanVien
             // 
-            this.btnThem.Location = new System.Drawing.Point(95, 90);
-            this.btnThem.Name = "btnThem";
-            this.btnThem.Size = new System.Drawing.Size(100, 26);
-            this.btnThem.TabIndex = 8;
-            this.btnThem.Text = "Thêm lịch";
-            this.btnThem.UseVisualStyleBackColor = true;
-            this.btnThem.Click += new System.EventHandler(this.btnThem_Click);
+            this.lblNhanVien.AutoSize = true;
+            this.lblNhanVien.Location = new System.Drawing.Point(220, 28);
+            this.lblNhanVien.Name = "lblNhanVien";
+            this.lblNhanVien.Size = new System.Drawing.Size(62, 13);
+            this.lblNhanVien.TabIndex = 2;
+            this.lblNhanVien.Text = "Nhân viên:";
+            // 
+            // cboNhanVien
+            // 
+            this.cboNhanVien.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cboNhanVien.FormattingEnabled = true;
+            this.cboNhanVien.Location = new System.Drawing.Point(295, 25);
+            this.cboNhanVien.Name = "cboNhanVien";
+            this.cboNhanVien.Size = new System.Drawing.Size(220, 21);
+            this.cboNhanVien.TabIndex = 3;
+            // 
+            // lblNgayLam
+            // 
+            this.lblNgayLam.AutoSize = true;
+            this.lblNgayLam.Location = new System.Drawing.Point(15, 62);
+            this.lblNgayLam.Name = "lblNgayLam";
+            this.lblNgayLam.Size = new System.Drawing.Size(58, 13);
+            this.lblNgayLam.TabIndex = 4;
+            this.lblNgayLam.Text = "Ngày làm:";
+            // 
+            // dtpNgayLam
+            // 
+            this.dtpNgayLam.CustomFormat = "dd/MM/yyyy";
+            this.dtpNgayLam.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
+            this.dtpNgayLam.Location = new System.Drawing.Point(95, 59);
+            this.dtpNgayLam.Name = "dtpNgayLam";
+            this.dtpNgayLam.Size = new System.Drawing.Size(145, 20);
+            this.dtpNgayLam.TabIndex = 5;
+            // 
+            // lblCaLam
+            // 
+            this.lblCaLam.AutoSize = true;
+            this.lblCaLam.Location = new System.Drawing.Point(265, 62);
+            this.lblCaLam.Name = "lblCaLam";
+            this.lblCaLam.Size = new System.Drawing.Size(45, 13);
+            this.lblCaLam.TabIndex = 6;
+            this.lblCaLam.Text = "Ca làm:";
             // 
             // cboCaLam
             // 
@@ -102,68 +143,35 @@ namespace CoffeeShopWinForms
             this.cboCaLam.Size = new System.Drawing.Size(195, 21);
             this.cboCaLam.TabIndex = 7;
             // 
-            // lblCaLam
+            // btnThem
             // 
-            this.lblCaLam.AutoSize = true;
-            this.lblCaLam.Location = new System.Drawing.Point(265, 62);
-            this.lblCaLam.Name = "lblCaLam";
-            this.lblCaLam.Size = new System.Drawing.Size(42, 13);
-            this.lblCaLam.TabIndex = 6;
-            this.lblCaLam.Text = "Ca làm:";
+            this.btnThem.Location = new System.Drawing.Point(95, 90);
+            this.btnThem.Name = "btnThem";
+            this.btnThem.Size = new System.Drawing.Size(100, 26);
+            this.btnThem.TabIndex = 8;
+            this.btnThem.Text = "Thêm lịch";
+            this.btnThem.UseVisualStyleBackColor = true;
+            this.btnThem.Click += new System.EventHandler(this.btnThem_Click);
             // 
-            // dtpNgayLam
+            // btnXoa
             // 
-            this.dtpNgayLam.CustomFormat = "dd/MM/yyyy";
-            this.dtpNgayLam.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
-            this.dtpNgayLam.Location = new System.Drawing.Point(95, 59);
-            this.dtpNgayLam.Name = "dtpNgayLam";
-            this.dtpNgayLam.Size = new System.Drawing.Size(145, 20);
-            this.dtpNgayLam.TabIndex = 5;
+            this.btnXoa.Location = new System.Drawing.Point(205, 90);
+            this.btnXoa.Name = "btnXoa";
+            this.btnXoa.Size = new System.Drawing.Size(100, 26);
+            this.btnXoa.TabIndex = 9;
+            this.btnXoa.Text = "Xóa lịch";
+            this.btnXoa.UseVisualStyleBackColor = true;
+            this.btnXoa.Click += new System.EventHandler(this.btnXoa_Click);
             // 
-            // lblNgayLam
+            // btnLamMoi
             // 
-            this.lblNgayLam.AutoSize = true;
-            this.lblNgayLam.Location = new System.Drawing.Point(15, 62);
-            this.lblNgayLam.Name = "lblNgayLam";
-            this.lblNgayLam.Size = new System.Drawing.Size(54, 13);
-            this.lblNgayLam.TabIndex = 4;
-            this.lblNgayLam.Text = "Ngày làm:";
-            // 
-            // cboNhanVien
-            // 
-            this.cboNhanVien.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cboNhanVien.FormattingEnabled = true;
-            this.cboNhanVien.Location = new System.Drawing.Point(295, 25);
-            this.cboNhanVien.Name = "cboNhanVien";
-            this.cboNhanVien.Size = new System.Drawing.Size(220, 21);
-            this.cboNhanVien.TabIndex = 3;
-            // 
-            // lblNhanVien
-            // 
-            this.lblNhanVien.AutoSize = true;
-            this.lblNhanVien.Location = new System.Drawing.Point(220, 28);
-            this.lblNhanVien.Name = "lblNhanVien";
-            this.lblNhanVien.Size = new System.Drawing.Size(59, 13);
-            this.lblNhanVien.TabIndex = 2;
-            this.lblNhanVien.Text = "Nhân viên:";
-            // 
-            // txtId
-            // 
-            this.txtId.Enabled = false;
-            this.txtId.Location = new System.Drawing.Point(95, 25);
-            this.txtId.Name = "txtId";
-            this.txtId.ReadOnly = true;
-            this.txtId.Size = new System.Drawing.Size(100, 20);
-            this.txtId.TabIndex = 1;
-            // 
-            // lblId
-            // 
-            this.lblId.AutoSize = true;
-            this.lblId.Location = new System.Drawing.Point(15, 28);
-            this.lblId.Name = "lblId";
-            this.lblId.Size = new System.Drawing.Size(21, 13);
-            this.lblId.TabIndex = 0;
-            this.lblId.Text = "ID:";
+            this.btnLamMoi.Location = new System.Drawing.Point(315, 90);
+            this.btnLamMoi.Name = "btnLamMoi";
+            this.btnLamMoi.Size = new System.Drawing.Size(100, 26);
+            this.btnLamMoi.TabIndex = 10;
+            this.btnLamMoi.Text = "Làm mới";
+            this.btnLamMoi.UseVisualStyleBackColor = true;
+            this.btnLamMoi.Click += new System.EventHandler(this.btnLamMoi_Click);
             // 
             // grpLoc
             // 
@@ -178,15 +186,23 @@ namespace CoffeeShopWinForms
             this.grpLoc.TabStop = false;
             this.grpLoc.Text = "Lọc lịch phân ca";
             // 
-            // btnXemTatCa
+            // lblLocNgay
             // 
-            this.btnXemTatCa.Location = new System.Drawing.Point(385, 20);
-            this.btnXemTatCa.Name = "btnXemTatCa";
-            this.btnXemTatCa.Size = new System.Drawing.Size(105, 26);
-            this.btnXemTatCa.TabIndex = 3;
-            this.btnXemTatCa.Text = "Xem tất cả";
-            this.btnXemTatCa.UseVisualStyleBackColor = true;
-            this.btnXemTatCa.Click += new System.EventHandler(this.btnXemTatCa_Click);
+            this.lblLocNgay.AutoSize = true;
+            this.lblLocNgay.Location = new System.Drawing.Point(15, 26);
+            this.lblLocNgay.Name = "lblLocNgay";
+            this.lblLocNgay.Size = new System.Drawing.Size(55, 13);
+            this.lblLocNgay.TabIndex = 0;
+            this.lblLocNgay.Text = "Lọc ngày:";
+            // 
+            // dtpLocNgay
+            // 
+            this.dtpLocNgay.CustomFormat = "dd/MM/yyyy";
+            this.dtpLocNgay.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
+            this.dtpLocNgay.Location = new System.Drawing.Point(95, 23);
+            this.dtpLocNgay.Name = "dtpLocNgay";
+            this.dtpLocNgay.Size = new System.Drawing.Size(145, 20);
+            this.dtpLocNgay.TabIndex = 1;
             // 
             // btnLoc
             // 
@@ -198,23 +214,15 @@ namespace CoffeeShopWinForms
             this.btnLoc.UseVisualStyleBackColor = true;
             this.btnLoc.Click += new System.EventHandler(this.btnLoc_Click);
             // 
-            // dtpLocNgay
+            // btnXemTatCa
             // 
-            this.dtpLocNgay.CustomFormat = "dd/MM/yyyy";
-            this.dtpLocNgay.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
-            this.dtpLocNgay.Location = new System.Drawing.Point(95, 23);
-            this.dtpLocNgay.Name = "dtpLocNgay";
-            this.dtpLocNgay.Size = new System.Drawing.Size(145, 20);
-            this.dtpLocNgay.TabIndex = 1;
-            // 
-            // lblLocNgay
-            // 
-            this.lblLocNgay.AutoSize = true;
-            this.lblLocNgay.Location = new System.Drawing.Point(15, 26);
-            this.lblLocNgay.Name = "lblLocNgay";
-            this.lblLocNgay.Size = new System.Drawing.Size(54, 13);
-            this.lblLocNgay.TabIndex = 0;
-            this.lblLocNgay.Text = "Lọc ngày:";
+            this.btnXemTatCa.Location = new System.Drawing.Point(385, 20);
+            this.btnXemTatCa.Name = "btnXemTatCa";
+            this.btnXemTatCa.Size = new System.Drawing.Size(105, 26);
+            this.btnXemTatCa.TabIndex = 3;
+            this.btnXemTatCa.Text = "Xem tất cả";
+            this.btnXemTatCa.UseVisualStyleBackColor = true;
+            this.btnXemTatCa.Click += new System.EventHandler(this.btnXemTatCa_Click);
             // 
             // dgvPhanCa
             // 
@@ -222,6 +230,12 @@ namespace CoffeeShopWinForms
             this.dgvPhanCa.AllowUserToDeleteRows = false;
             this.dgvPhanCa.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvPhanCa.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvPhanCa.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colId,
+            this.colNhanVien,
+            this.colNgayLam,
+            this.colCaLam,
+            this.colUserId});
             this.dgvPhanCa.Location = new System.Drawing.Point(12, 214);
             this.dgvPhanCa.MultiSelect = false;
             this.dgvPhanCa.Name = "dgvPhanCa";
@@ -230,6 +244,48 @@ namespace CoffeeShopWinForms
             this.dgvPhanCa.Size = new System.Drawing.Size(756, 232);
             this.dgvPhanCa.TabIndex = 2;
             this.dgvPhanCa.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvPhanCa_CellClick);
+            // 
+            // colId
+            // 
+            this.colId.DataPropertyName = "ID";
+            this.colId.FillWeight = 50F;
+            this.colId.HeaderText = "ID";
+            this.colId.Name = "colId";
+            this.colId.ReadOnly = true;
+            // 
+            // colNhanVien
+            // 
+            this.colNhanVien.DataPropertyName = "Nhân viên";
+            this.colNhanVien.FillWeight = 180F;
+            this.colNhanVien.HeaderText = "Nhân viên";
+            this.colNhanVien.Name = "colNhanVien";
+            this.colNhanVien.ReadOnly = true;
+            // 
+            // colNgayLam
+            // 
+            this.colNgayLam.DataPropertyName = "Ngày làm";
+            dataGridViewCellStyle1.Format = "dd/MM/yyyy";
+            this.colNgayLam.DefaultCellStyle = dataGridViewCellStyle1;
+            this.colNgayLam.FillWeight = 120F;
+            this.colNgayLam.HeaderText = "Ngày làm";
+            this.colNgayLam.Name = "colNgayLam";
+            this.colNgayLam.ReadOnly = true;
+            // 
+            // colCaLam
+            // 
+            this.colCaLam.DataPropertyName = "Ca làm";
+            this.colCaLam.FillWeight = 120F;
+            this.colCaLam.HeaderText = "Ca làm";
+            this.colCaLam.Name = "colCaLam";
+            this.colCaLam.ReadOnly = true;
+            // 
+            // colUserId
+            // 
+            this.colUserId.DataPropertyName = "user_id";
+            this.colUserId.HeaderText = "UserId";
+            this.colUserId.Name = "colUserId";
+            this.colUserId.ReadOnly = true;
+            this.colUserId.Visible = false;
             // 
             // btnDong
             // 
@@ -265,6 +321,8 @@ namespace CoffeeShopWinForms
 
         }
 
+        #endregion
+
         private System.Windows.Forms.GroupBox grpThongTin;
         private System.Windows.Forms.Label lblId;
         private System.Windows.Forms.TextBox txtId;
@@ -283,6 +341,11 @@ namespace CoffeeShopWinForms
         private System.Windows.Forms.Button btnLoc;
         private System.Windows.Forms.Button btnXemTatCa;
         private System.Windows.Forms.DataGridView dgvPhanCa;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colId;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colNhanVien;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colNgayLam;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colCaLam;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colUserId;
         private System.Windows.Forms.Button btnDong;
     }
 }

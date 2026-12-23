@@ -12,11 +12,13 @@ namespace CoffeeShopWinForms
         public frmOrderDetail()
         {
             InitializeComponent();
+            dgvChiTiet.AutoGenerateColumns = false;
         }
 
         public frmOrderDetail(int orderId)
         {
             InitializeComponent();
+            dgvChiTiet.AutoGenerateColumns = false;
             maDonHang = orderId;
         }
 

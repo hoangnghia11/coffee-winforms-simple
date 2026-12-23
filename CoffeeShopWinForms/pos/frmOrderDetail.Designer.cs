@@ -1,4 +1,4 @@
-namespace CoffeeShopWinForms
+﻿namespace CoffeeShopWinForms
 {
     partial class frmOrderDetail
     {
@@ -13,8 +13,13 @@ namespace CoffeeShopWinForms
             base.Dispose(disposing);
         }
 
+        #region Windows Form Designer generated code
+
         private void InitializeComponent()
         {
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
             this.grpThongTinDon = new System.Windows.Forms.GroupBox();
             this.lblMaGiamGia = new System.Windows.Forms.Label();
             this.lblTrangThai = new System.Windows.Forms.Label();
@@ -23,6 +28,11 @@ namespace CoffeeShopWinForms
             this.lblNgayTao = new System.Windows.Forms.Label();
             this.lblMaDon = new System.Windows.Forms.Label();
             this.dgvChiTiet = new System.Windows.Forms.DataGridView();
+            this.colTenMon = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colSoLuong = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colDonGia = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colThanhTien = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colGhiChu = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.lblTamTinh = new System.Windows.Forms.Label();
             this.lblTongCong = new System.Windows.Forms.Label();
             this.btnDong = new System.Windows.Forms.Button();
@@ -99,6 +109,12 @@ namespace CoffeeShopWinForms
             this.dgvChiTiet.AllowUserToDeleteRows = false;
             this.dgvChiTiet.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvChiTiet.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvChiTiet.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colTenMon,
+            this.colSoLuong,
+            this.colDonGia,
+            this.colThanhTien,
+            this.colGhiChu});
             this.dgvChiTiet.Location = new System.Drawing.Point(12, 138);
             this.dgvChiTiet.MultiSelect = false;
             this.dgvChiTiet.Name = "dgvChiTiet";
@@ -106,6 +122,54 @@ namespace CoffeeShopWinForms
             this.dgvChiTiet.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvChiTiet.Size = new System.Drawing.Size(616, 240);
             this.dgvChiTiet.TabIndex = 1;
+            // 
+            // colTenMon
+            // 
+            this.colTenMon.DataPropertyName = "Tên món";
+            this.colTenMon.FillWeight = 160F;
+            this.colTenMon.HeaderText = "Tên món";
+            this.colTenMon.Name = "colTenMon";
+            this.colTenMon.ReadOnly = true;
+            // 
+            // colSoLuong
+            // 
+            this.colSoLuong.DataPropertyName = "SL";
+            dataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
+            this.colSoLuong.DefaultCellStyle = dataGridViewCellStyle1;
+            this.colSoLuong.FillWeight = 50F;
+            this.colSoLuong.HeaderText = "SL";
+            this.colSoLuong.Name = "colSoLuong";
+            this.colSoLuong.ReadOnly = true;
+            // 
+            // colDonGia
+            // 
+            this.colDonGia.DataPropertyName = "Đơn giá";
+            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
+            dataGridViewCellStyle2.Format = "#,##0";
+            this.colDonGia.DefaultCellStyle = dataGridViewCellStyle2;
+            this.colDonGia.FillWeight = 85F;
+            this.colDonGia.HeaderText = "Đơn giá";
+            this.colDonGia.Name = "colDonGia";
+            this.colDonGia.ReadOnly = true;
+            // 
+            // colThanhTien
+            // 
+            this.colThanhTien.DataPropertyName = "Thành tiền";
+            dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
+            dataGridViewCellStyle3.Format = "#,##0";
+            this.colThanhTien.DefaultCellStyle = dataGridViewCellStyle3;
+            this.colThanhTien.FillWeight = 95F;
+            this.colThanhTien.HeaderText = "Thành tiền";
+            this.colThanhTien.Name = "colThanhTien";
+            this.colThanhTien.ReadOnly = true;
+            // 
+            // colGhiChu
+            // 
+            this.colGhiChu.DataPropertyName = "Ghi chú";
+            this.colGhiChu.FillWeight = 120F;
+            this.colGhiChu.HeaderText = "Ghi chú";
+            this.colGhiChu.Name = "colGhiChu";
+            this.colGhiChu.ReadOnly = true;
             // 
             // lblTamTinh
             // 
@@ -154,6 +218,8 @@ namespace CoffeeShopWinForms
             this.ResumeLayout(false);
         }
 
+        #endregion
+
         private System.Windows.Forms.GroupBox grpThongTinDon;
         private System.Windows.Forms.Label lblMaDon;
         private System.Windows.Forms.Label lblNgayTao;
@@ -162,6 +228,11 @@ namespace CoffeeShopWinForms
         private System.Windows.Forms.Label lblTrangThai;
         private System.Windows.Forms.Label lblMaGiamGia;
         private System.Windows.Forms.DataGridView dgvChiTiet;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colTenMon;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colSoLuong;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colDonGia;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colThanhTien;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colGhiChu;
         private System.Windows.Forms.Label lblTamTinh;
         private System.Windows.Forms.Label lblTongCong;
         private System.Windows.Forms.Button btnDong;
